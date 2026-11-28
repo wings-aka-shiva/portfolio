@@ -809,6 +809,76 @@ class Solution:
       "Methods calling sibling (or themselves recursively) methods need `self.`: a bare name raises `NameError`, which is easy to overlook when the logic looks right.",
     ],
   },
+  30: {
+    id: 30,
+    date: "2026-11-29",
+    lcNumber: 875,
+    tc: "O(n · log(max(piles)))",
+    summary:
+      "Koko has n piles of bananas and h hours before the guards return. She picks an eating speed k (bananas per hour) and spends each hour on a single pile: if a pile has fewer than k left, she finishes it and idles the rest of that hour. Find the minimum k that lets her finish all piles within h hours.",
+    approach: [
+      {
+        label: "Spot that it's binary search, even with no sorted array",
+        text: "There's no array to search here, so what gets searched? The answer itself. The possible speeds form a range, and that range has a clean yes/no structure: some speeds are fast enough to finish in time, some aren't. That \"sorted line of yes/no\" is exactly what binary search thrives on.",
+      },
+      {
+        label: "Pin down the search range",
+        text: "The slowest speed worth trying is 1 (she has to eat at least one banana an hour). The fastest speed that ever helps is `max(piles)`: at that speed she clears any pile in a single hour, so going faster can't beat one-pile-per-hour. So k lives somewhere in 1 … `max(piles)`.",
+      },
+      {
+        label: "The monotonic property that makes it work",
+        text: "If a speed k finishes in time, every faster speed also finishes in time. If k is too slow, every slower speed is also too slow. So as you scan speeds from low to high, there's a single crossover point: \"too slow\" flips to \"fast enough\" exactly once. Binary search finds that boundary.",
+      },
+      {
+        label: "Checking a single speed",
+        text: "For a fixed k, how long does she need? For one pile of size p, that's p divided by k, rounded up, because a leftover handful still costs a whole hour. The integer way to round up a division is `(p + k - 1) // k`, which avoids floating-point errors on large values. Sum that over every pile for the total hours.",
+      },
+      {
+        label: "Searching for the boundary, not an exact match",
+        text: "This is the subtle part. You're not looking for a speed that takes exactly h hours: a speed that finishes early is perfectly fine. So the decision is just two-way: if total hours ≤ h, this speed works, but a slower one might too, so search left for something smaller; if total hours > h, it's too slow, search right. When the bounds cross, `left` has landed precisely on the smallest workable speed.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n · log(max(piles))) time: log(max(piles)) binary-search steps, each doing an O(n) scan of the piles. Space is O(log(max(piles))) for the recursion stack (an iterative loop would make it O(1)).",
+      },
+    ],
+    insight:
+      "The core realization: binary-search the answer space (speeds), use a monotonic \"fast enough?\" test as the comparison, and converge on the boundary rather than an exact value.",
+    language: "python",
+    code: `class Solution:
+    def minEatingSpeed(self, piles: list[int], h: int) -> int:
+        right = max(piles)
+        min_k = self.binarySearch(1, right, piles, h)
+        return min_k
+
+    def binarySearch(self, left: int, right: int, piles: list[int], h: int) -> int:
+        if left > right:
+            return left
+
+        mid = left + (right - left) // 2
+        total_hrs = self.totalHours(piles, mid)
+
+        if total_hrs <= h:
+            return self.binarySearch(left, mid - 1, piles, h)
+        else:
+            return self.binarySearch(mid + 1, right, piles, h)
+
+    def totalHours(self, piles: list[int], k: int) -> int:
+        total_hrs = 0
+        for each in piles:
+            total_hrs += (each + k - 1) // k
+        return total_hrs`,
+    learned: [
+      "Binary search isn't only for arrays. When the answer is a number in a known range and \"does this value work?\" is monotonic (once true, stays true), you can binary-search the answer directly, often called \"binary search on the answer.\"",
+      "`(p + k - 1) // k` is integer ceiling division: \"divide and round up\" without floats. Safer than `math.ceil(p / k)` when values reach 10⁹, where float precision can quietly fail.",
+      "Searching for a boundary means a two-way branch (`<=` goes one way, `>` the other) and returning `left` when the bounds cross, not a three-way split hunting for an exact hit. There's no \"equals\" case, because finishing early is just as valid as finishing exactly on time.",
+    ],
+    gotchas: [
+      "Start the search at speed 1, never 0: speed 0 would divide by zero in the hours calculation, and eating nothing per hour is meaningless anyway.",
+      "The base case must return `left`, not `-1`. The problem always has a solution, so this isn't a presence check: when the window closes, `left` is the minimum workable speed. Returning a \"not found\" sentinel would discard the answer you just converged on.",
+      "Don't treat `total_hrs == h` as special. Folding it into the `<= h` branch is what lets the search keep pushing toward a smaller speed.",
+    ],
+  },
   35: {
     id: 35,
     date: "2026-11-26",
