@@ -78,9 +78,9 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 45,  topic: "Linked List",               title: "Reverse Nodes in k-Group",                        difficulty: "Hard",   slug: "reverse-nodes-in-k-group",                        solved: false, leetcodeUrl: lc("reverse-nodes-in-k-group") },
 
   // Trees
-  { id: 46,  topic: "Trees",                     title: "Invert Binary Tree",                              difficulty: "Easy",   slug: "invert-binary-tree",                              solved: false, leetcodeUrl: lc("invert-binary-tree") },
-  { id: 47,  topic: "Trees",                     title: "Maximum Depth of Binary Tree",                    difficulty: "Easy",   slug: "maximum-depth-of-binary-tree",                    solved: false, leetcodeUrl: lc("maximum-depth-of-binary-tree") },
-  { id: 48,  topic: "Trees",                     title: "Diameter of Binary Tree",                         difficulty: "Easy",   slug: "diameter-of-binary-tree",                         solved: false, leetcodeUrl: lc("diameter-of-binary-tree") },
+  { id: 46,  topic: "Trees",                     title: "Invert Binary Tree",                              difficulty: "Easy",   slug: "invert-binary-tree",                              solved: true,  leetcodeUrl: lc("invert-binary-tree") },
+  { id: 47,  topic: "Trees",                     title: "Maximum Depth of Binary Tree",                    difficulty: "Easy",   slug: "maximum-depth-of-binary-tree",                    solved: true,  leetcodeUrl: lc("maximum-depth-of-binary-tree") },
+  { id: 48,  topic: "Trees",                     title: "Diameter of Binary Tree",                         difficulty: "Easy",   slug: "diameter-of-binary-tree",                         solved: true,  leetcodeUrl: lc("diameter-of-binary-tree") },
   { id: 49,  topic: "Trees",                     title: "Balanced Binary Tree",                            difficulty: "Easy",   slug: "balanced-binary-tree",                            solved: false, leetcodeUrl: lc("balanced-binary-tree") },
   { id: 50,  topic: "Trees",                     title: "Same Tree",                                       difficulty: "Easy",   slug: "same-tree",                                       solved: false, leetcodeUrl: lc("same-tree") },
   { id: 51,  topic: "Trees",                     title: "Subtree of Another Tree",                         difficulty: "Easy",   slug: "subtree-of-another-tree",                         solved: false, leetcodeUrl: lc("subtree-of-another-tree") },

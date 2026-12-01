@@ -1028,6 +1028,169 @@ class Solution:
       "Order inside the loop matters: splice (`prev_node.next = list2`) then swap. Swapping first would attach the wrong list.",
     ],
   },
+  46: {
+    id: 46,
+    date: "2026-12-01",
+    lcNumber: 226,
+    tc: "O(n)",
+    summary:
+      "Given the root of a binary tree, invert it (mirror it left-to-right) and return the root. Example: `[4,2,7,1,3,6,9]` becomes `[4,7,2,9,6,3,1]`.",
+    approach: [
+      {
+        label: "Strip away the intimidation",
+        text: "\"Invert a tree\" sounds structural and complex, but it reduces to one tiny operation repeated everywhere: at each node, swap its left child with its right child. Do that at every single node, and the entire tree ends up mirrored.",
+      },
+      {
+        label: "Why swapping at every node is enough",
+        text: "When you swap a node's two children, you're also swapping the two entire subtrees hanging off them. So the mirror flips at every level automatically: you don't manually reverse anything deeper, you just keep applying the same local swap as you walk down.",
+      },
+      {
+        label: "Recursion fits perfectly",
+        text: "A tree is self-similar: each child is itself the root of a smaller tree. So \"invert the tree\" is: swap this node's children, then invert the left subtree, then invert the right subtree. Three lines.",
+      },
+      {
+        label: "The base case",
+        text: "Stop when you walk off the tree: a `None` node. There's nothing to swap, so just return. This also handles an empty tree for free.",
+      },
+      {
+        label: "The pointer subtlety that actually matters",
+        text: "The swap has to be on the node's own `.left` and `.right` attributes: `node.left, node.right = node.right, node.left`. This mutates the real node object, so the change sticks. Passing the two children into a helper and swapping them would only shuffle local variables and leave the tree untouched, because reassigning a parameter rebinds a local name, it doesn't rewrite the parent's pointers.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: every node is visited once. Space is O(h) for the recursion stack, where `h` is the tree height (O(log n) for a balanced tree, O(n) worst case for a degenerate one).",
+      },
+    ],
+    insight:
+      "The whole insight: inverting a tree is just \"swap every node's two children,\" and recursion lets one swap rule cascade through the entire structure.",
+    language: "python",
+    code: `class Solution:
+    def invertTree(self, root: TreeNode | None) -> TreeNode | None:
+        self.swapTheNodes(root)
+        return root
+
+    def swapTheNodes(self, node: TreeNode | None):
+        if node is None:
+            return
+
+        node.left, node.right = node.right, node.left
+        self.swapTheNodes(node.left)
+        self.swapTheNodes(node.right)`,
+    learned: [
+      "To change a tree, you must mutate the node's attributes (`node.left = ...`), not reassign a parameter. In Python, a parameter is a local handle pointing at the real object; rebinding the handle (`node = ...`) is invisible to the caller, but reaching through it to edit the object (`node.left = ...`) changes the one shared object everyone sees. Swapping passed-in children would've quietly done nothing.",
+      "`node.left, node.right = node.right, node.left` swaps in one line with no temp variable: Python evaluates the entire right side first, then assigns. Works even when a child is `None`.",
+      "A helper method called from inside the class needs `self.`: the method lives on the object, and a bare name would only search local and global scope, raising `NameError`. (A nested function defined inside the method would be found by bare name instead, another valid way to structure this.)",
+    ],
+    gotchas: [
+      "Guard on `node is None` (the node itself), not on its children. A node with only one child still needs swapping: requiring both children to exist would skip lopsided nodes and mirror the tree incorrectly.",
+      "`node == None` works, but `node is None` is the idiomatic check for `None`.",
+    ],
+  },
+  47: {
+    id: 47,
+    date: "2026-12-01",
+    lcNumber: 104,
+    tc: "O(n)",
+    summary:
+      "Given the root of a binary tree, return its maximum depth: the number of nodes on the longest path from the root down to the farthest leaf.",
+    approach: [
+      {
+        label: "Think about depth recursively",
+        text: "The depth of a tree is just 1 (for the root) plus the depth of its deeper subtree. If you knew how deep the left subtree goes and how deep the right subtree goes, the answer is `1 + the larger of those two`. That \"define it in terms of smaller versions of itself\" shape is a signal to recurse.",
+      },
+      {
+        label: "The base case",
+        text: "An empty tree (`None`) has depth 0: there are no nodes on any path. This is also what makes a missing child contribute nothing: a leaf's two `None` children both return 0, so the leaf itself reports `1 + max(0, 0) = 1`. Correct.",
+      },
+      {
+        label: "The recursive step",
+        text: "For any real node, ask each child how deep it goes, take the bigger of the two, and add 1 for the current node. The recursion drives all the way down to the leaves, and the depths bubble back up, each level adding 1 as it returns.",
+      },
+      {
+        label: "Why max, not sum",
+        text: "Depth is the longest single path, not the total node count. So at each node you keep only the deeper branch: the shorter one doesn't lengthen the longest root-to-leaf path.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: every node is visited once. Space is O(h) for the recursion stack, where `h` is the tree height: O(log n) for a balanced tree, O(n) worst case for a skewed one.",
+      },
+    ],
+    insight:
+      "The whole idea: a tree's depth is one more than its deepest subtree, and recursion lets that definition unfold itself down to the leaves and fold back up.",
+    language: "python",
+    code: `class Solution:
+    def maxDepth(self, root: TreeNode | None) -> int:
+        if root is None:
+            return 0
+
+        return max(self.maxDepth(root.left), self.maxDepth(root.right)) + 1`,
+    learned: [
+      "Many tree problems collapse to one line once you trust the recursion: define the answer for a node in terms of its children's answers, add a base case for `None`, and let it unfold. No manual traversal bookkeeping needed.",
+      "`self.maxDepth(root.left)`: a method calling itself still needs `self.` and parentheses to actually invoke it. `self.maxDepth.root.left` would be attribute access (reading a `.root` that doesn't exist), not a call.",
+      "The `+ 1` is the current node counting itself; `max(...)` picks the longer of the two downward paths. Together they say \"I add one level on top of my deepest child.\"",
+    ],
+    gotchas: [
+      "Use `max`, not `+`, between the two subtree depths: summing would count total nodes, not the longest path.",
+      "The `None → 0` base case does double duty: it ends the recursion and makes a one-sided node (only a left or only a right child) work automatically, since the missing side just returns 0.",
+    ],
+  },
+  48: {
+    id: 48,
+    date: "2026-12-01",
+    lcNumber: 543,
+    tc: "O(n)",
+    summary:
+      "Return the diameter of a binary tree: the length (in edges) of the longest path between any two nodes. That path may or may not pass through the root.",
+    approach: [
+      {
+        label: "Reframe \"longest path\" around a single node",
+        text: "Any path in the tree has a highest point: the node where it bends from going up to going down. At that turning-point node, the path dives as deep as possible into the left subtree and as deep as possible into the right subtree. So the longest path through a given node is `leftHeight + rightHeight`.",
+      },
+      {
+        label: "The diameter is the best such path over all nodes",
+        text: "Since the answer might bend at any node (not necessarily the root), you compute `leftHeight + rightHeight` at every node and keep the maximum seen anywhere. That running maximum is the diameter.",
+      },
+      {
+        label: "The two different quantities: the crux",
+        text: "Each node deals with two separate numbers, and conflating them is the classic trap. What it returns to its parent is its height, `max(left, right) + 1`: the parent only needs to know how deep one straight path through this node goes, so it can extend its own path. What it contributes to the answer is `left + right`, the bent path peaking at this node. That's compared against the global max but never returned, because a bent path can't be extended upward by the parent.",
+      },
+      {
+        label: "Sharing the max across all calls",
+        text: "The best diameter must be remembered across every node's computation, so it lives in an instance variable (`self.max_diameter`) that every recursive call reads and updates. The recursion returns heights; the diameter accumulates on the side.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: each node visited once. Space O(h) for the recursion stack: O(log n) balanced, O(n) worst case.",
+      },
+    ],
+    insight:
+      "The core insight: recurse to compute heights, but at each node also check `left + right` as a diameter candidate. Return the height upward, record the bent path separately.",
+    language: "python",
+    code: `class Solution:
+    def diameterOfBinaryTree(self, root: TreeNode | None) -> int:
+        self.max_diameter = 0
+        self.maxNodesUnder(root)
+        return self.max_diameter
+
+    def maxNodesUnder(self, root: TreeNode | None) -> int:
+        if not root:
+            return 0
+
+        total_nodes_left = self.maxNodesUnder(root.left)
+        total_nodes_right = self.maxNodesUnder(root.right)
+        self.max_diameter = max(self.max_diameter, total_nodes_left + total_nodes_right)
+
+        return max(total_nodes_left, total_nodes_right) + 1`,
+    learned: [
+      "A node has two jobs that must not be mixed: return its height (`max(left, right) + 1`) so the parent can extend a straight path, and record `left + right` as a diameter candidate that stays local. Returning the bent path by mistake is the signature bug of this problem.",
+      "When a value must persist across every recursive call (a running max), an instance variable `self.max_diameter` works cleanly: it's an attribute on the shared object, so every call sees and updates the same value. No need to thread it through return values.",
+      "The `left + right` of heights naturally comes out in edges, matching what the problem counts: the two child heights summed is exactly the number of edges on the path bending through the node.",
+    ],
+    gotchas: [
+      "Return `max(left, right) + 1`, but update the max with `left + right`. Swapping which expression goes where silently produces wrong answers on many trees.",
+      "`self.max_diameter` must be initialised before the recursion starts and read after it finishes: the recursive calls only ever mutate it as a side effect, and the actual return of `maxNodesUnder(root)` (the root's height) is discarded.",
+    ],
+  },
 };
 
 export function getSolution(id: number): NeetCodeSolution | undefined {
