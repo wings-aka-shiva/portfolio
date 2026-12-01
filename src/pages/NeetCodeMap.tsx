@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useId } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { BlogBackLink } from "../components/ui/BlogBackLink";
 import { useFromHomeState } from "../hooks/useFromHome";
@@ -89,6 +89,17 @@ function PullUpChevrons() {
       ))}
     </div>
   );
+}
+
+const OPEN_TOPICS_KEY = "neetcodeOpenTopics";
+
+function readOpenTopics(): Set<string> {
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(OPEN_TOPICS_KEY) ?? "[]");
+    return new Set(Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : []);
+  } catch {
+    return new Set();
+  }
 }
 
 /** Premium problems look locked but stay clickable. */
@@ -312,39 +323,96 @@ interface TopicGroupProps {
   name: string;
   problems: NeetCodeProblem[];
   selectedId: number | null;
+  open: boolean;
+  onToggle: () => void;
   onSelect: (p: NeetCodeProblem) => void;
 }
 
-function TopicGroup({ name, problems, selectedId, onSelect }: TopicGroupProps) {
+function TopicGroup({ name, problems, selectedId, open, onToggle, onSelect }: TopicGroupProps) {
   const solved = problems.filter((p) => p.solved).length;
   const total = problems.length;
   const pct = total > 0 ? (solved / total) * 100 : 0;
+  const listId = useId();
+
+  const lockedCount = problems.filter((p) => getProblemStatus(p) === "locked").length;
+  const [showLocked, setShowLocked] = useState(false);
+
+  // A locked problem selected here (e.g. opened by URL) reveals the locked rows.
+  const selectedIsLockedHere = problems.some(
+    (p) => p.id === selectedId && getProblemStatus(p) === "locked",
+  );
+  useEffect(() => {
+    if (selectedIsLockedHere) setShowLocked(true);
+  }, [selectedIsLockedHere]);
+
+  const visible = showLocked
+    ? problems
+    : problems.filter((p) => getProblemStatus(p) !== "locked");
 
   return (
-    <div className="mb-5">
-      <div className="flex items-center justify-between px-1 mb-1.5">
-        <span className="font-display font-semibold text-[11px] text-text/70 uppercase tracking-wider">
+    <div className={open ? "mb-5" : "mb-3"}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={listId}
+        className="w-full flex items-center justify-between gap-2 px-1 py-1 mb-1 rounded-md text-left cursor-pointer hover:bg-white/4 transition-colors duration-150"
+      >
+        <span className={`font-display font-semibold text-[11px] uppercase tracking-wider ${open ? "text-white" : "text-text/70"}`}>
           {name}
         </span>
-        <span className="font-body text-[10px] text-faint">
-          {solved}/{total}
+        <span className="flex items-center gap-1.5 shrink-0">
+          <span className="font-body text-[10px] text-faint">
+            {solved}/{total}
+          </span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+            className={[
+              "text-muted transition-transform duration-150 motion-reduce:transition-none",
+              open ? "rotate-90" : "",
+            ].join(" ")}
+          >
+            <path d="M9 6l6 6-6 6" />
+          </svg>
         </span>
-      </div>
+      </button>
       <div className="h-[2px] bg-border rounded-full mb-2 overflow-hidden">
         <div
           className="h-full bg-accent rounded-full transition-all duration-500"
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="flex flex-col gap-0.5">
-        {problems.map((p) => (
-          <ProblemRow
-            key={p.id}
-            problem={p}
-            selected={selectedId === p.id}
-            onClick={() => onSelect(p)}
-          />
-        ))}
+      <div id={listId} hidden={!open} className="flex flex-col gap-0.5">
+        {open && (
+          <>
+            {visible.map((p) => (
+              <ProblemRow
+                key={p.id}
+                problem={p}
+                selected={selectedId === p.id}
+                onClick={() => onSelect(p)}
+              />
+            ))}
+            {lockedCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowLocked((s) => !s)}
+                aria-expanded={showLocked}
+                className="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-lg text-left border border-transparent hover:bg-white/4 transition-colors duration-150 cursor-pointer font-body text-xs leading-snug text-muted"
+              >
+                {showLocked ? "Hide locked" : `🔒 ${lockedCount} more locked`}
+              </button>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
@@ -1452,6 +1520,8 @@ function NeetCodeMap() {
     useState<NeetCodeProblem | null>(null);
   const [lockedToast, setLockedToast] = useState(false);
   const [sheetState, setSheetState] = useState<SheetState>("peek");
+  // Desktop left panel: which topic groups are expanded (kept for the session).
+  const [openTopics, setOpenTopics] = useState<Set<string>>(readOpenTopics);
   const listRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -1489,6 +1559,7 @@ function NeetCodeMap() {
     if (!problem) return;
     setSelectedProblem(problem);
     setExpandedTopic(problem.topic);
+    openTopicInPanel(problem.topic);
   }, [slug]);
 
   // Trigger child-node expand animation one frame after topic is set
@@ -1500,6 +1571,27 @@ function NeetCodeMap() {
       setChildrenVisible(false);
     }
   }, [expandedTopic]);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(OPEN_TOPICS_KEY, JSON.stringify([...openTopics]));
+    } catch {
+      // Storage unavailable: open state just won't persist.
+    }
+  }, [openTopics]);
+
+  function openTopicInPanel(topic: string) {
+    setOpenTopics((prev) => (prev.has(topic) ? prev : new Set(prev).add(topic)));
+  }
+
+  function togglePanelTopic(topic: string) {
+    setOpenTopics((prev) => {
+      const next = new Set(prev);
+      if (next.has(topic)) next.delete(topic);
+      else next.add(topic);
+      return next;
+    });
+  }
 
   function showLockedToast() {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -1587,6 +1679,7 @@ function NeetCodeMap() {
     } else {
       setChildrenVisible(false);
       setExpandedTopic(topic);
+      openTopicInPanel(topic);
       setSelectedProblem(null);
       navigate("/blog/neetcode", { state: blogState });
       requestAnimationFrame(() => {
@@ -1605,6 +1698,7 @@ function NeetCodeMap() {
       return;
     }
     setSelectedProblem(p);
+    openTopicInPanel(p.topic);
     navigate(`/blog/neetcode/${p.slug}`, { state: blogState });
     if (isMobile) {
       setSheetState("peek");
@@ -1821,6 +1915,8 @@ function NeetCodeMap() {
                     name={group.name}
                     problems={group.problems}
                     selectedId={selectedProblem?.id ?? null}
+                    open={openTopics.has(group.name)}
+                    onToggle={() => togglePanelTopic(group.name)}
                     onSelect={selectFromList}
                   />
                 </div>
