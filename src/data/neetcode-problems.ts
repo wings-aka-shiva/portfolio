@@ -95,8 +95,8 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 60,  topic: "Trees",                     title: "Serialize and Deserialize Binary Tree",           difficulty: "Hard",   slug: "serialize-and-deserialize-binary-tree",           solved: false, leetcodeUrl: lc("serialize-and-deserialize-binary-tree") },
 
   // Heap / Priority Queue
-  { id: 61,  topic: "Heap / Priority Queue",     title: "Kth Largest Element in a Stream",                 difficulty: "Easy",   slug: "kth-largest-element-in-a-stream",                 solved: false, leetcodeUrl: lc("kth-largest-element-in-a-stream") },
-  { id: 62,  topic: "Heap / Priority Queue",     title: "Last Stone Weight",                               difficulty: "Easy",   slug: "last-stone-weight",                               solved: false, leetcodeUrl: lc("last-stone-weight") },
+  { id: 61,  topic: "Heap / Priority Queue",     title: "Kth Largest Element in a Stream",                 difficulty: "Easy",   slug: "kth-largest-element-in-a-stream",                 solved: true,  leetcodeUrl: lc("kth-largest-element-in-a-stream") },
+  { id: 62,  topic: "Heap / Priority Queue",     title: "Last Stone Weight",                               difficulty: "Easy",   slug: "last-stone-weight",                               solved: true,  leetcodeUrl: lc("last-stone-weight") },
   { id: 63,  topic: "Heap / Priority Queue",     title: "K Closest Points to Origin",                      difficulty: "Medium", slug: "k-closest-points-to-origin",                      solved: false, leetcodeUrl: lc("k-closest-points-to-origin") },
   { id: 64,  topic: "Heap / Priority Queue",     title: "Kth Largest Element in an Array",                 difficulty: "Medium", slug: "kth-largest-element-in-an-array",                 solved: false, leetcodeUrl: lc("kth-largest-element-in-an-array") },
   { id: 65,  topic: "Heap / Priority Queue",     title: "Task Scheduler",                                  difficulty: "Medium", slug: "task-scheduler",                                  solved: false, leetcodeUrl: lc("task-scheduler") },
