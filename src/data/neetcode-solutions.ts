@@ -1191,6 +1191,133 @@ class Solution:
       "`self.max_diameter` must be initialised before the recursion starts and read after it finishes: the recursive calls only ever mutate it as a side effect, and the actual return of `maxNodesUnder(root)` (the root's height) is discarded.",
     ],
   },
+  61: {
+    id: 61,
+    date: "2026-12-03",
+    lcNumber: 703,
+    tc: "O(n log k)",
+    summary:
+      "Design a class that tracks the kth largest element in a stream. `KthLargest(k, nums)` initializes it, and each `add(val)` inserts a new value and returns the kth largest seen so far.",
+    approach: [
+      {
+        label: "The \"stream\" is the real challenge",
+        text: "It's not a one-shot query: values keep arriving, and after each one you must immediately report the current kth largest. So you need a structure that stays ready between calls, not something you recompute from scratch each time.",
+      },
+      {
+        label: "Keep only what matters: a size-k min-heap",
+        text: "You never care about any element smaller than the kth largest. So hold exactly the k largest values at all times. Store them in a min-heap of size k, so the smallest of those k sits at the root. That root is, by definition, the kth largest overall: read it in O(1).",
+      },
+      {
+        label: "Why a min-heap and not a max-heap",
+        text: "It feels backwards to use a min-heap for \"largest,\" but that's the trick. The root being the minimum of the k biggest values is exactly the kth largest. A max-heap would put the overall maximum on top, which isn't what you're asked for and would make eviction awkward.",
+      },
+      {
+        label: "Maintaining the heap as values arrive",
+        text: "When a new value comes in, push it and, if the heap now exceeds size k, pop the smallest. The popped value is whatever is now too small to be in the top k. `heappushpop` does both in one operation once the heap is at size k. The root after that is the answer.",
+      },
+      {
+        label: "The construction cost: keep it O(n log k), not O(n log n)",
+        text: "Build the heap from the first k elements (O(k)), then `heappushpop` the rest one at a time (each O(log k)). This is better than heapifying all n and popping down to k, which would cost O(n log n). When k is small and the initial list is huge, that gap is real, so size-cap from the start rather than building big and trimming.",
+      },
+      {
+        label: "Complexity",
+        text: "Construction O(n log k); each `add` is O(log k); peeking the answer is O(1). Space O(k): only the k largest are ever stored.",
+      },
+    ],
+    insight:
+      "The core insight: to always know the kth largest, hold exactly the k largest in a min-heap; its root is the answer, and each new value either joins the club (evicting the smallest) or is discarded.",
+    language: "python",
+    code: `import heapq
+
+class KthLargest:
+    def __init__(self, k: int, nums: list[int]):
+        self.heap = nums[0:k]
+        self.k = k
+        heapq.heapify(self.heap)
+        for num in nums[k:]:
+            heapq.heappushpop(self.heap, num)
+
+    def add(self, val: int) -> int:
+        if len(self.heap) < self.k:
+            heapq.heappush(self.heap, val)
+        else:
+            heapq.heappushpop(self.heap, val)
+        return self.heap[0]`,
+    learned: [
+      "A min-heap of size k is the standard tool for \"kth largest\": the root (`heap[0]`) is the smallest of the k largest, which is exactly the kth largest. The counterintuitive part (min-heap for a \"largest\" question) is the whole idiom worth memorizing.",
+      "`heapq.heappushpop(heap, val)` pushes then pops the smallest in one step: perfect for maintaining a fixed-size heap, and cheaper than a separate push and pop.",
+      "Construction order matters for complexity: heapify the first k (O(k)) and pushpop the rest (O(n log k)) beats heapify-all-then-pop-down (O(n log n)). Capping the heap at k from the start avoids wasted work when k ≪ n.",
+      "`self.x` only exists inside methods: you can't declare `self.heap` at class-body level. And a `for` loop is a statement; `expr for x in it` is only legal inside brackets/parens that consume it, never bare.",
+    ],
+    gotchas: [
+      "The `add` guard (`if len(self.heap) < self.k`) handles the case where the initial `nums` had fewer than k elements. Until the heap reaches size k you must `heappush` (grow it); `heappushpop` on an undersized heap would keep it undersized forever. Once at size k, `heappushpop` takes over.",
+      "Read the answer from `heap[0]` (the root), never from the last index: a heap isn't sorted, only the root is guaranteed to be the minimum.",
+    ],
+  },
+  62: {
+    id: 62,
+    date: "2026-12-03",
+    lcNumber: 1046,
+    tc: "O(n log n)",
+    summary:
+      "Each turn, smash the two heaviest stones. If equal, both are destroyed; if not, the lighter is destroyed and the heavier becomes `y - x`. Repeat until one or zero stones remain, and return the last weight (or 0 if none).",
+    approach: [
+      {
+        label: "Spot the repeated-extreme pattern",
+        text: "Every turn you need the two heaviest stones, and after smashing you sometimes push a new stone back in. So the \"heaviest\" keeps changing, and you need it again and again with insertions in between. That repeated \"grab the max, maybe insert\" loop is the signal for a heap, not a one-time sort.",
+      },
+      {
+        label: "Why not just sort?",
+        text: "Sorting gives you the order once, but the moment you push the smash result back, you'd have to insert it in order: O(n) per insertion, because a sorted array shifts everything. Across all turns that's O(n²). A heap gives both the extract-max and the re-insert in O(log n), keeping the whole game O(n log n).",
+      },
+      {
+        label: "The max-heap via negation",
+        text: "Python's `heapq` is a min-heap only: it always surfaces the smallest. To make it behave as a max-heap, store every weight negated. The most-negative value is the largest real weight, so it sits at the root. Pop two, and they're your two heaviest (as negatives).",
+      },
+      {
+        label: "The smash",
+        text: "Pop the two largest. If they differ, push the difference back (negated). If they're equal, the difference is 0 and nothing goes back in: both destroyed. The loop continues while more than one stone remains.",
+      },
+      {
+        label: "Reading the result",
+        text: "At the end, if a stone survives, its real weight is `-heap[0]` (negate the root back). If the heap is empty, return 0.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n log n): O(n) to build the heap, then up to n smashes, each an O(log n) pop/push. Space O(n) for the heap.",
+      },
+    ],
+    insight:
+      "The game is \"repeatedly take the biggest two,\" which demands fast, repeated max-extraction with insertions: exactly what a heap is for. The negation trick turns Python's min-heap into the max-heap the problem needs.",
+    language: "python",
+    code: `import heapq
+
+class Solution:
+    def lastStoneWeight(self, stones: list[int]) -> int:
+        heap = [-stone for stone in stones]
+        heapq.heapify(heap)
+
+        while len(heap) > 1:
+            stone1 = heapq.heappop(heap)
+            stone2 = heapq.heappop(heap)
+            diff = abs(stone1 - stone2)
+            if diff:
+                heapq.heappush(heap, -diff)
+
+        if heap:
+            return -heap[0]
+        return 0`,
+    learned: [
+      "Choosing heap vs sort comes down to one question: do you need the extreme element repeatedly, with insertions in between? Yes → heap (O(log n) per op). Just once → sort. Phrasing like \"each turn, take the heaviest\" is the heap tell.",
+      "Python's `heapq` is min-only. For a max-heap, negate on the way in and on the way out: store `-weight`, and the largest real value is `-heap[0]`.",
+      "Build a heap in O(n) with a comprehension plus `heapify`: `heap = [-s for s in stones]` then `heapq.heapify(heap)`, instead of n individual pushes at O(n log n). `heapify` works in place and returns `None`, so it can't be chained into an assignment (same as `list.sort()` vs `sorted()`); build the list first, then heapify it.",
+      "With two negated values, their real difference is `abs(stone1 - stone2)`, not `abs(stone1 + stone2)`. Adding two negatives sums their magnitudes; subtracting gives the actual gap.",
+    ],
+    gotchas: [
+      "The `if diff:` check doubles as the equal-stones case: when both weights match, the difference is 0, so nothing is pushed back and both are effectively destroyed. No special-casing needed.",
+      "Return `-heap[0]`, not `heap[0]`: the stored values are negated, so the root must be flipped back to its real weight.",
+    ],
+  },
 };
 
 export function getSolution(id: number): NeetCodeSolution | undefined {
