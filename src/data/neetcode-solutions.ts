@@ -1318,6 +1318,215 @@ class Solution:
       "Return `-heap[0]`, not `heap[0]`: the stored values are negated, so the root must be flipped back to its real weight.",
     ],
   },
+  80: {
+    id: 80,
+    date: "2026-12-05",
+    lcNumber: 200,
+    tc: "O(m·n)",
+    summary:
+      "Given a 2D grid of `'1'`s (land) and `'0'`s (water), count the islands. An island is a group of land cells connected horizontally or vertically, surrounded by water.",
+    approach: [
+      {
+        label: "See the grid as a graph",
+        text: "Each land cell is a node, and two land cells are connected if they touch vertically or horizontally. An \"island\" is just a connected component: a clump of land all reachable from each other. So counting islands means counting connected components.",
+      },
+      {
+        label: "No adjacency list needed",
+        text: "In a grid, a cell's neighbours are implicit: always the four cells at (row±1, col) and (row, col±1). The coordinates already encode adjacency, so you compute neighbours with simple arithmetic instead of building an explicit graph. (Adjacency lists are for irregular graphs like road maps, not regular grids.)",
+      },
+      {
+        label: "Scan, then flood-fill-and-sink",
+        text: "Walk every cell. When you hit a `'1'` you haven't seen, that's the start of a new island: increment the count once. Then flood the entire island: from that cell, recurse into all four neighbours, sinking every connected land cell to `'0'` as you go. Once the flood finishes, that whole island is consumed, and you keep scanning for the next untouched `'1'`.",
+      },
+      {
+        label: "Why the count is right",
+        text: "You only increment once per island, at the first cell you touch. The flood fill then turns the rest of that island into water, so those cells are skipped by the main scan and never counted again. Each island contributes exactly one to the total.",
+      },
+      {
+        label: "\"Sinking\" is the visited-marker",
+        text: "Flipping each visited `'1'` to `'0'` doubles as marking it visited, so no separate visited set is needed. The recursion's base case rejects `'0'` cells, so a sunk cell is never re-entered, and the flood can't loop back on itself.",
+      },
+      {
+        label: "Complexity",
+        text: "O(m·n) time: every cell is visited at most once (the scan touches each, the flood sinks each). Space O(m·n) worst case for the recursion stack on a grid that's entirely land.",
+      },
+    ],
+    insight:
+      "The core reframe: counting islands is counting connected components, and a DFS flood fill that sinks each component as it's discovered counts each one exactly once.",
+    language: "python",
+    code: `class Solution:
+    def numIslands(self, grid: list[list[str]]) -> int:
+        self.total_islands = 0
+        row_length, col_length = len(grid), len(grid[0])
+        for row in range(row_length):
+            for col in range(col_length):
+                if grid[row][col] == "1":
+                    self.total_islands += 1
+                    grid[row][col] = "0"
+                    self.getTotalIslands(grid, row-1, col, row_length, col_length)
+                    self.getTotalIslands(grid, row+1, col, row_length, col_length)
+                    self.getTotalIslands(grid, row, col-1, row_length, col_length)
+                    self.getTotalIslands(grid, row, col+1, row_length, col_length)
+        return self.total_islands
+
+    def getTotalIslands(self, grid: list[list[str]], row: int, col: int, row_length: int, col_length: int) -> None:
+        if row < 0 or row == row_length or col < 0 or col == col_length:
+            return
+        if grid[row][col] == "1":
+            grid[row][col] = "0"
+            self.getTotalIslands(grid, row-1, col, row_length, col_length)
+            self.getTotalIslands(grid, row+1, col, row_length, col_length)
+            self.getTotalIslands(grid, row, col-1, row_length, col_length)
+            self.getTotalIslands(grid, row, col+1, row_length, col_length)
+        return`,
+    learned: [
+      "A grid is a graph with implicit edges: neighbours are pure coordinate arithmetic, so you never build an adjacency list. Explicit graph structures are for irregular connections, not regular grids.",
+      "Passing `grid` into each recursive call costs nothing: Python passes a reference, not a copy, so every call mutates the same shared grid. That shared mutation is exactly what makes the sinking (visited-marking) propagate across all calls.",
+      "Watch the data type: this grid holds the strings `\"0\"` / `\"1\"`, not integers. Comparing against `1` or assigning `0` silently never matches, and you'd return 0 islands.",
+    ],
+    gotchas: [
+      "Bounds check before indexing: `row == row_length` catches one-past-the-end, since `row_length` is a count and the last valid index is `row_length - 1`. Skip this and edge cells throw an index error.",
+      "Sink the starting cell in the main loop before recursing, so the flood doesn't immediately bounce back into it.",
+      "The recursion depth can reach the size of the largest island (worst case the whole grid), so a giant all-land grid stresses the call stack: a case where iterative BFS with a `deque` would be the safer alternative.",
+    ],
+  },
+  81: {
+    id: 81,
+    date: "2026-12-05",
+    lcNumber: 695,
+    tc: "O(m·n)",
+    summary:
+      "Given a binary grid of `1`s (land) and `0`s (water), return the area (number of cells) of the largest island. Islands are connected 4-directionally. Return 0 if there are none.",
+    approach: [
+      {
+        label: "Same graph reframe as Number of Islands",
+        text: "Each land cell is a node, connected to its four neighbours. An island is a connected component. But this time you don't count components: you measure each one's size and keep the biggest.",
+      },
+      {
+        label: "The shift: DFS that returns a count",
+        text: "In Number of Islands, the flood fill returned nothing and you incremented a counter in the outer loop. Here, the flood fill returns the area of the island it explored. Each land cell contributes `1` (itself) plus the areas returned by its four neighbours. Water and out-of-bounds contribute `0`.",
+      },
+      {
+        label: "How the area adds up",
+        text: "When you land on a `1`, its island's area is `1 + (area reachable up) + (area reachable down) + (area reachable left) + (area reachable right)`. Each of those four recursive calls returns the land it can reach from that direction, and they all sum back up through the recursion to give the whole island's size.",
+      },
+      {
+        label: "Take the max across all islands",
+        text: "The outer loop tries every cell as a potential starting point. Most calls return 0 (water or already-sunk land). Each time you start on fresh land, the call returns that whole island's area, and you keep the maximum seen.",
+      },
+      {
+        label: "Sinking still does double duty",
+        text: "Flip each visited `1` to `0` before recursing. This marks it visited (so it's not counted twice) and, critically, prevents infinite recursion, since two adjacent land cells would otherwise call into each other forever.",
+      },
+      {
+        label: "Complexity",
+        text: "O(m·n) time: each cell is visited at most once across all flood fills. Space O(m·n) worst case for the recursion stack on an all-land grid.",
+      },
+    ],
+    insight:
+      "The core idea: it's the same connected-component flood fill, but the recursion returns a size instead of marking-and-counting. Each cell reports `1 + its neighbours' contributions`, and the outer scan keeps the largest island's total.",
+    language: "python",
+    code: `class Solution:
+    def maxAreaOfIsland(self, grid: list[list[int]]) -> int:
+        row_length = len(grid)
+        col_length = len(grid[0])
+        max_area = 0
+
+        for row in range(row_length):
+            for col in range(col_length):
+                max_area = max(max_area, self.getIslandArea(grid, row, col, row_length, col_length))
+
+        return max_area
+
+    def getIslandArea(self, grid: list[list[int]], row: int, col: int, row_length: int, col_length: int) -> int:
+        if row < 0 or row == row_length or col < 0 or col == col_length:
+            return 0
+
+        if grid[row][col]:
+            grid[row][col] = 0
+            return (self.getIslandArea(grid, row - 1, col, row_length, col_length) +
+            self.getIslandArea(grid, row + 1, col, row_length, col_length) +
+            self.getIslandArea(grid, row, col - 1, row_length, col_length) +
+            self.getIslandArea(grid, row, col + 1, row_length, col_length) + 1)
+
+        return 0`,
+    learned: [
+      "The \"size of a connected component\" pattern is a DFS that returns a count: each node returns `1 + sum of its children's returns`, with the base case (out of bounds / water) returning `0`. Contrast with \"count of components,\" where the DFS returns nothing and you tally in the outer loop.",
+      "This grid holds ints (`0` / `1`), not strings, so `if grid[row][col]` works as a truthiness check (`1` is truthy, `0` is falsy). Number of Islands used `\"1\"` strings and needed explicit comparison.",
+      "Sinking (`grid[row][col] = 0`) before recursing is mandatory, not optional: without it, adjacent land cells recurse into each other endlessly. It's both the visited-marker and the loop-breaker.",
+    ],
+    gotchas: [
+      "A multi-line arithmetic expression needs wrapping parentheses: `return ( a + b + c )` across lines works, but a bare newline after a `+` is a syntax error. Inside `( )`, Python ignores line breaks until the matching close.",
+      "Bounds check before indexing, using `row == row_length` for the one-past-the-end case, same as the islands-count problem.",
+    ],
+  },
+  82: {
+    id: 82,
+    date: "2026-12-05",
+    lcNumber: 133,
+    tc: "O(V + E)",
+    summary:
+      "Given a reference to a node in a connected undirected graph, return a deep copy. Every node has a `val` and a list of `neighbors`. The clone must be entirely new nodes: no references back to the originals.",
+    approach: [
+      {
+        label: "What \"deep copy\" demands",
+        text: "You can't reuse a single original node. For every original, you create a brand-new node with the same `val`, and its `neighbors` list must point to the new copies of those neighbors, never the originals. Rebuilding that web of connections, with new nodes throughout, is the whole task.",
+      },
+      {
+        label: "The two intertwined problems",
+        text: "As you walk the graph cloning nodes, (a) it's cyclic: node 1 points to node 2 which points back to node 1, so a naive traversal loops forever; and (b) when wiring a clone's neighbors, you need the cloned versions, some of which may not exist yet.",
+      },
+      {
+        label: "One hashmap solves both",
+        text: "Keep a dict mapping original node → its clone. This does double duty. Before cloning a node, check the map: if it's there, return the existing clone (this both stops cycles and avoids duplicate clones). And it's how a neighbor list gets wired to new nodes: you look up each neighbor's clone in the map.",
+      },
+      {
+        label: "The ordering that breaks the cycle: register before recursing",
+        text: "When you create a clone, record it in the map immediately, before processing its neighbors. Then, when a neighbor's recursion circles back to this node, the clone already exists in the map and gets returned at once. Clone-the-neighbors-first would recurse forever, because the node wouldn't be registered when its neighbor came looking.",
+      },
+      {
+        label: "One uniform recursion",
+        text: "`deepCloneGraph(node)` does the same thing for every node: check map → make clone → register → clone each neighbor (recursively) → return. The given node isn't special: the top-level call on it returns the root of the cloned graph automatically.",
+      },
+      {
+        label: "Complexity",
+        text: "O(V + E) time: each node is cloned once and each edge walked once. Space O(V) for the map plus the recursion stack.",
+      },
+    ],
+    insight:
+      "The core idea: a DFS that clones each node once, backed by an original → clone map that prevents cycles and lets neighbor lists point at the new nodes. The trick is registering each clone before recursing into its neighbors.",
+    language: "python",
+    code: `from typing import Optional
+
+class Solution:
+    def cloneGraph(self, node: Optional['Node']) -> Optional['Node']:
+        if node is None:
+            return None
+        cloned_nodes = dict()
+        return self.deepCloneGraph(node, cloned_nodes)
+
+    def deepCloneGraph(self, node: Node, cloned_nodes: dict) -> Node:
+        if node in cloned_nodes:
+            return cloned_nodes[node]
+
+        clone_node = Node(node.val)
+        cloned_nodes[node] = clone_node
+
+        for neighbor in node.neighbors:
+            clone_node.neighbors.append(self.deepCloneGraph(neighbor, cloned_nodes))
+
+        return clone_node`,
+    learned: [
+      "An original → clone hashmap is the standard tool for cloning cyclic structures. It serves as both the \"visited\" marker (return the existing clone instead of re-cloning) and the lookup that wires new neighbor lists to new nodes.",
+      "The ordering is everything: register the clone in the map before recursing into neighbors. Register-first is what lets a cycle resolve: the node is already in the map when its neighbor recurses back to it. Clone-neighbors-first loops forever.",
+      "The map is created once in `cloneGraph` and passed by reference to every recursive call, so all calls mutate the same shared dict. That shared mutation (`cloned_nodes[node] = clone_node`) is what makes a registration in one call visible to every other call.",
+      "Keying by the node object (rather than its `val`) is the robust habit: it works even when values aren't unique. Python node objects are hashable, so they can be dict keys directly.",
+    ],
+    gotchas: [
+      "When the node is already in the map, return `cloned_nodes[node]`, the existing clone, not `None`. Returning `None` would wire neighbors to nothing and silently corrupt the graph.",
+      "Guard `node is None` at the very top for the empty-graph case; otherwise you'd try to build a root from nothing.",
+    ],
+  },
 };
 
 export function getSolution(id: number): NeetCodeSolution | undefined {

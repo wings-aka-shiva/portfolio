@@ -120,9 +120,9 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 79,  topic: "Tries",                     title: "Word Search II",                                  difficulty: "Hard",   slug: "word-search-ii",                                  solved: false, leetcodeUrl: lc("word-search-ii") },
 
   // Graphs
-  { id: 80,  topic: "Graphs",                    title: "Number of Islands",                               difficulty: "Medium", slug: "number-of-islands",                               solved: false, leetcodeUrl: lc("number-of-islands") },
-  { id: 81,  topic: "Graphs",                    title: "Max Area of Island",                              difficulty: "Medium", slug: "max-area-of-island",                              solved: false, leetcodeUrl: lc("max-area-of-island") },
-  { id: 82,  topic: "Graphs",                    title: "Clone Graph",                                     difficulty: "Medium", slug: "clone-graph",                                     solved: false, leetcodeUrl: lc("clone-graph") },
+  { id: 80,  topic: "Graphs",                    title: "Number of Islands",                               difficulty: "Medium", slug: "number-of-islands",                               solved: true,  leetcodeUrl: lc("number-of-islands") },
+  { id: 81,  topic: "Graphs",                    title: "Max Area of Island",                              difficulty: "Medium", slug: "max-area-of-island",                              solved: true, leetcodeUrl: lc("max-area-of-island") },
+  { id: 82,  topic: "Graphs",                    title: "Clone Graph",                                     difficulty: "Medium", slug: "clone-graph",                                     solved: true, leetcodeUrl: lc("clone-graph") },
   { id: 83,  topic: "Graphs",                    title: "Walls and Gates",                                 difficulty: "Medium", slug: "walls-and-gates",                                 solved: false, leetcodeUrl: lc("walls-and-gates") },
   { id: 84,  topic: "Graphs",                    title: "Rotting Oranges",                                 difficulty: "Medium", slug: "rotting-oranges",                                 solved: false, leetcodeUrl: lc("rotting-oranges") },
   { id: 85,  topic: "Graphs",                    title: "Pacific Atlantic Water Flow",                     difficulty: "Medium", slug: "pacific-atlantic-water-flow",                     solved: false, leetcodeUrl: lc("pacific-atlantic-water-flow") },
