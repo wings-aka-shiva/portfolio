@@ -668,6 +668,75 @@ class Solution:
       "No empty-guards in `pop`, `top` or `getMin`: the problem guarantees they're only called on a non-empty stack. The one check that stays is in `push`, and it isn't a guard: on the very first push there's no current minimum yet, so `self.min_left[-1]` would crash.",
     ],
   },
+  23: {
+    id: 23,
+    date: "2026-12-11",
+    lcNumber: 150,
+    tc: "O(n)",
+    summary:
+      "Given tokens in Reverse Polish (postfix) Notation, where operands come before their operator, evaluate the expression and return the integer result. Operators are `+ - * /`; division truncates toward zero.",
+    approach: [
+      {
+        label: "Recognise it as postfix → stack",
+        text: "Reverse Polish Notation is postfix: `[\"2\",\"1\",\"+\"]` means \"2, 1, then add.\" The defining property is that an operator acts on the two most recent operands. \"Most recent, in reverse order\" is the exact signature of a stack, so RPN evaluation is a textbook stack problem.",
+      },
+      {
+        label: "The one scan",
+        text: "Walk the tokens left to right. If it's a number, push it. If it's an operator, pop the two most recent numbers, apply the operator, and push the result back. By the end, the single value left on the stack is the answer.",
+      },
+      {
+        label: "Operand order matters: the first pop is the right-hand operand",
+        text: "A stack is LIFO, so the first value you pop was pushed last, which is the right operand. The second pop is the left. For `[\"13\",\"5\",\"/\"]` you must compute `13 / 5`, not `5 / 13`. Order is irrelevant for `+` and `*` (commutative) but wrong order silently breaks `-` and `/`.",
+      },
+      {
+        label: "Convert on push",
+        text: "Push numbers as `int(token)` so the stack holds integers and arithmetic is plain integer math. Keeping them as strings would force string-concatenation hacks later.",
+      },
+      {
+        label: "Division truncates toward zero: use `int(a / b)`, not `//`",
+        text: "The problem specifies truncation toward zero. Python's `//` is floor division (rounds toward −∞), which gives wrong answers on negatives: `6 // -132` is `-1`, but the required truncated result is `0`. `int(a / b)` does float division then chops the fraction toward zero, giving the correct `0`.",
+      },
+      {
+        label: "Why RPN is a Medium and not a Hard: the notation does the work",
+        text: "Postfix needs no parentheses and no operator precedence. The order of operations is already encoded in the token order, so `(3 + 4) × (5 + 6)` is just `3 4 + 5 6 + ×`, evaluable in a single left-to-right scan. That's the entire reason this problem is a clean one-stack pass with no precedence logic. The harder cousin is infix evaluation (a normal `3 + 4 * 5`), where you must handle precedence and parentheses yourself: that's the shunting-yard algorithm, and it's what \"Basic Calculator\" problems test. Here, the postfix form hands you all of that for free.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: one pass, each token pushed/popped a constant number of times. O(n) space for the stack.",
+      },
+    ],
+    insight:
+      "The core idea: postfix evaluation is a single stack pass (push operands, and on each operator pop two, compute, push back) with two Python-specific traps: the first pop is the right operand, and division needs `int(a / b)` not `//`.",
+    language: "python",
+    code: `class Solution:
+    def evalRPN(self, tokens: list[str]) -> int:
+        stack = []
+        ops = {
+            "+": lambda a, b: a + b,
+            "-": lambda a, b: a - b,
+            "*": lambda a, b: a * b,
+            "/": lambda a, b: int(a / b)
+        }
+
+        for token in tokens:
+            if token in ops:
+                right = stack.pop()
+                left = stack.pop()
+                stack.append(ops[token](left, right))
+            else:
+                stack.append(int(token))
+        return stack.pop()`,
+    learned: [
+      "A dict of lambdas maps each operator to its operation, so the two pops are written once and `ops[token](left, right)` dispatches to the right function. Cleaner than repeating pop-pop-append per operator, and far safer than `eval` (which runs arbitrary code: an interview red flag and a security hole).",
+      "`lambda a, b: a + b` is a one-line nameless function: `lambda args: expression`, auto-returning the expression. Perfect for small throwaway functions stored in a table.",
+      "The first value popped is the right operand (LIFO), the second is the left. This only bites on non-commutative operators, so it's an easy silent bug.",
+      "`int(a / b)` truncates toward zero; `a // b` floors toward −∞. They disagree on negatives, and this problem specifically tests that: Python's integer division doesn't match C/Java's on negative results.",
+    ],
+    gotchas: [
+      "Never use `//` when truncation toward zero is required: `int(a / b)` is the correct idiom. And the `int()` must wrap the float from `/`; wrapping `a // b` is too late, the floor already happened.",
+      "Check `if token in ops` to distinguish operators from operands: simpler and clearer than checking against a separate set, since the dict already lists the operators.",
+    ],
+  },
   28: {
     id: 28,
     date: "2026-11-25",
@@ -879,6 +948,64 @@ class Solution:
       "Don't treat `total_hrs == h` as special. Folding it into the `<= h` branch is what lets the search keep pushing toward a smaller speed.",
     ],
   },
+  31: {
+    id: 31,
+    date: "2026-12-11",
+    lcNumber: 153,
+    tc: "O(log n)",
+    summary:
+      "A sorted ascending array has been rotated some number of times (e.g. `[0,1,2,4,5,6,7]` → `[4,5,6,7,0,1,2]`). Find the minimum element. Must run in O(log n).",
+    approach: [
+      {
+        label: "O(log n) means binary search, but on what?",
+        text: "There's no target value to find, so this isn't a \"search for x\" problem. Instead you're searching for a boundary: the single point where the array \"drops\" from a high value back down to the minimum. That drop point is the minimum.",
+      },
+      {
+        label: "The structure a rotation leaves behind",
+        text: "Rotating a sorted array produces two ascending runs, a higher run followed by a lower run, with one drop between them. The minimum sits exactly at the start of the lower run. Everything left of it is larger (the high run); everything from it rightward is the sorted tail. So you just need to binary-search for where that drop is.",
+      },
+      {
+        label: "Compare mid to right, not to neighbours",
+        text: "The clean test is `nums[mid]` versus `nums[right]`. If `nums[mid] > nums[right]`, the right end is smaller than mid, so the drop (and the min) must be after mid: move `left = mid + 1`. If `nums[mid] <= nums[right]`, then mid-to-right is already in order, so the min is at mid or to its left: move `right = mid`, keeping mid because it might be the min.",
+      },
+      {
+        label: "Why right = mid, not mid - 1",
+        text: "This is the crucial difference from exact-target binary search. When mid could itself be the answer, you can't discard it: you shrink the window to include it. That's also why the loop is `while left < right` (strict), so the two bounds converge onto a single surviving index rather than crossing.",
+      },
+      {
+        label: "The non-rotated case falls out for free",
+        text: "For an already-sorted array like `[11,13,15,17]`, `nums[mid] <= nums[right]` holds every time, so `right` keeps shrinking to index 0 and returns `nums[0]`. No special \"is it rotated?\" check needed.",
+      },
+      {
+        label: "Complexity",
+        text: "O(log n) time: the window halves each step. O(1) space: just two pointers.",
+      },
+    ],
+    insight:
+      "The core idea: a rotation creates exactly one drop, the minimum lives at that drop, and comparing `mid` against the right end tells you which half the drop is in. A boundary binary search that converges on it.",
+    language: "python",
+    code: `class Solution:
+    def findMin(self, nums: list[int]) -> int:
+        left, right = 0, len(nums) - 1
+
+        while left < right:
+            mid = left + ((right - left) // 2)
+            if nums[mid] > nums[right]:
+                left = mid + 1
+            else:
+                right = mid
+
+        return nums[left]`,
+    learned: [
+      "Binary search isn't only for finding a value: it finds boundaries too. Here there's no target; you search for the one place the array drops, using a comparison that tells you which half it lives in.",
+      "Comparing `nums[mid]` to `nums[right]` is the robust choice. Comparing to `nums[left]` breaks on an array that isn't rotated at all (like `[1,2,3,4,5]`): `nums[mid] >= nums[left]` points you right, but the minimum is at the far left. The right-end comparison identifies the drop's half every time.",
+      "`right = mid` (not `mid - 1`) when mid might be the answer: you shrink the window to keep the candidate, paired with a strict `while left < right` so the bounds converge instead of overshooting. This is the \"boundary search\" shape, distinct from exact-match search which uses `mid ± 1` and `<=`.",
+    ],
+    gotchas: [
+      "Only ever read `nums[mid]` and `nums[right]`, both always valid indices. Reaching for `nums[mid + 1]` or `nums[mid - 1]` (to detect the valley by its neighbours) introduces out-of-bounds risk and forces messy small-window special cases. The compare-to-right approach needs none of that.",
+      "Keep the loop condition strict (`<`), not `<=`. With `right = mid`, a `<=` loop could spin without shrinking and never terminate.",
+    ],
+  },
   35: {
     id: 35,
     date: "2026-11-26",
@@ -1026,6 +1153,73 @@ class Solution:
     gotchas: [
       "The empty-list guards at the top aren't optional here: the swap logic and the inner comparison both assume two real lists to start with.",
       "Order inside the loop matters: splice (`prev_node.next = list2`) then swap. Swapping first would attach the wrong list.",
+    ],
+  },
+  37: {
+    id: 37,
+    date: "2026-12-12",
+    lcNumber: 143,
+    tc: "O(n)",
+    summary:
+      "Given `L0 → L1 → … → Ln`, reorder it in place to `L0 → Ln → L1 → Ln-1 → L2 → …`: first, last, second, second-last, and so on. You may only relink nodes, not change values.",
+    approach: [
+      {
+        label: "See the target as \"interleave the two halves\"",
+        text: "The result weaves the front of the list with the back, alternating. If you had the first half in order and the second half reversed, you could just zip them together one node at a time. That reframe splits the problem into three clean phases: find the middle → reverse the second half → merge the two halves alternately.",
+      },
+      {
+        label: "Phase 1: find the middle with slow/fast pointers",
+        text: "Move `slow` one step and `fast` two steps. When `fast` reaches the end, `slow` sits at the middle. With `fast` starting at `head` and the condition `while fast and fast.next`, `slow` stops so the first half is always the longer one (for `[1,2,3,4]` it's `1,2,3`, leaving just `4`). That's fine: the extra first-half nodes are already in the right order at the end, and the merge leaves them attached.",
+      },
+      {
+        label: "Phase 2: reverse the second half, after severing it",
+        text: "Take `second = slow.next`, then cut the link with `slow.next = None` so the first half ends cleanly. Reverse `second` with the standard three-pointer reversal. The new head of the reversed half is `prev` (where the reverse loop lands), not the loop variable.",
+      },
+      {
+        label: "Phase 3: merge the two halves alternately",
+        text: "Now you have two separate lists: first half forward, second half reversed. Weave them: take a node from the first, splice in a node from the second, repeat. Loop while the second half still has nodes, because it's the shorter one. When it runs out, the leftover first-half nodes are already attached, and you stop cleanly.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: each phase is a linear pass. O(1) space: all relinking is in place, no extra structures.",
+      },
+    ],
+    insight:
+      "The core idea: the reorder is just a zip of the first half with the reversed second half. So find the midpoint, reverse the back, and interleave.",
+    language: "python",
+    code: `class Solution:
+    def reorderList(self, head: ListNode | None) -> None:
+        slow, fast = head, head
+        while fast and fast.next:
+            slow, fast = slow.next, fast.next.next
+
+        second = slow.next
+        slow.next, prev = None, None
+
+        while second is not None:
+            next_ = second.next
+            second.next = prev
+            prev = second
+            second = next_
+
+        head2, head1 = prev, head
+
+        while head2:
+            temp = head1.next
+            head1.next = head2
+            head1 = temp
+            temp = head2.next
+            head2.next = head1
+            head2 = temp`,
+    learned: [
+      "Hard linked-list problems often decompose into a few standard sub-routines stacked together. This one is literally \"find middle\" + \"reverse list\" + \"merge two lists\": three patterns I'd already seen, combined.",
+      "Sever the first half (`slow.next = None`) before reversing, or the old forward links survive and the merge creates a cycle. This was the subtle bug that silently broke it.",
+      "After a reverse loop, the new head is `prev`: the loop variable ends on `None`. Grabbing the loop variable instead of `prev` is an easy mistake.",
+      "Loop the merge on the shorter half (the reversed second half). It runs out first, and the leftover first-half nodes are already spliced in, so the uneven-length case terminates without dereferencing `None`.",
+    ],
+    gotchas: [
+      "Slow/fast loop condition is `while fast and fast.next`: the `and` short-circuits so `fast.next` is only read when `fast` is valid, and it handles both odd and even lengths plus the single-node case (loop never runs).",
+      "In the merge, the single-temp interleave works because the timing lines up: by the time `head2.next = head1` runs, `head1` already points at the correct next node. (Saving both next-pointers up front is a more obviously-correct alternative, but not required.)",
     ],
   },
   46: {
