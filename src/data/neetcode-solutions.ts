@@ -547,6 +547,64 @@ class Solution:
       "A single-element array needs no guard: the loop runs once, no future price exists, profit stays 0.",
     ],
   },
+  17: {
+    id: 17,
+    date: "2026-12-12",
+    lcNumber: 424,
+    tc: "O(n)",
+    summary:
+      "Given a string `s` and an integer `k`, you may replace at most `k` characters with any uppercase letter. Return the length of the longest substring that can become all the same character after those replacements.",
+    approach: [
+      {
+        label: "Reframe the question around a window",
+        text: "For any substring (window), ask: how many characters would I need to replace to make it all one letter? You'd keep the most frequent letter and replace everything else. So the replacements needed = `window length − count of the most frequent letter`. The window is valid if that number is `≤ k`.",
+      },
+      {
+        label: "Slide a window, expanding greedily",
+        text: "Walk a right pointer across the string, adding each character to a running frequency count. Track `max_freq`, the highest count of any single letter in the window. After each step, check validity: if `window length − max_freq > k`, you'd need more than `k` replacements, so the window is too big: slide the left pointer forward by one.",
+      },
+      {
+        label: "The subtle, crucial trick: never shrink max_freq",
+        text: "When you slide left, you decrement that character's count, but you deliberately don't lower `max_freq`. It can become \"stale\" (larger than any count actually in the current window), which looks wrong but is intentional. Because the window never shrinks (it only grows or slides at constant size), you never accept a window smaller than the best one found. A stale `max_freq` only ever makes the condition easier to violate, which slides the window along without shrinking it. Since we only want the maximum window ever reached, any answer hiding in a smaller window can't beat what we already have, so recomputing `max_freq` on every shrink would be wasted work.",
+      },
+      {
+        label: "The answer is the final window size",
+        text: "Because the window never shrinks, by the end the span `[left, right]` is the largest valid window. Its size is `len(s) − left`, so you don't even need a separate \"max so far\" variable: the final window size is the answer.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: a single pass, each pointer moves forward at most n times. O(1) space: the count dict holds at most 26 uppercase letters.",
+      },
+    ],
+    insight:
+      "The core idea: a window is valid when the non-majority characters in it number at most `k`, and sliding a never-shrinking window while letting `max_freq` stay monotonic gives the longest such window in one pass.",
+    language: "python",
+    code: `class Solution:
+    def characterReplacement(self, s: str, k: int) -> int:
+        count = {}
+        left = 0
+        max_freq = 0
+
+        for right in range(len(s)):
+            count[s[right]] = count.get(s[right], 0) + 1
+            max_freq = max(max_freq, count[s[right]])
+
+            if (right - left + 1) - max_freq > k:
+                count[s[left]] -= 1
+                left += 1
+
+        return len(s) - left`,
+    learned: [
+      "The validity test for a window is `window length − max_freq ≤ k`: `window length − max_freq` is exactly how many characters aren't the majority letter, i.e. how many you'd have to replace. If that exceeds `k`, the window can't be made uniform.",
+      "`max_freq` is intentionally never decreased when the window shrinks. Since the window only grows or slides at constant size, a stale `max_freq` can't produce a wrong answer: it only avoids re-scanning counts on every shrink. Trusting this is the hard conceptual leap of the problem.",
+      "Because the window never shrinks, `len(s) − left` at the end equals the maximum window size: no separate max-tracking variable needed.",
+      "`count.get(s[right], 0) + 1` is the clean \"increment, defaulting missing keys to 0\" idiom for a plain dict.",
+    ],
+    gotchas: [
+      "The check uses a single `if`, not a `while`: you slide left by at most one per step, which keeps the window from ever shrinking. A `while` would shrink it fully and break the `len(s) − left` shortcut.",
+      "Don't be tempted to \"fix\" the stale `max_freq` by recomputing it on each shrink: it's correct as-is and recomputing only adds cost.",
+    ],
+  },
   21: {
     id: 21,
     date: "2026-11-25",
@@ -735,6 +793,62 @@ class Solution:
     gotchas: [
       "Never use `//` when truncation toward zero is required: `int(a / b)` is the correct idiom. And the `int()` must wrap the float from `/`; wrapping `a // b` is too late, the floor already happened.",
       "Check `if token in ops` to distinguish operators from operands: simpler and clearer than checking against a separate set, since the dict already lists the operators.",
+    ],
+  },
+  25: {
+    id: 25,
+    date: "2026-12-12",
+    lcNumber: 739,
+    tc: "O(n)",
+    summary:
+      "Given daily temperatures, return an array where `answer[i]` is how many days you wait after day `i` for a warmer temperature, or `0` if none ever comes.",
+    approach: [
+      {
+        label: "The question each day is really asking",
+        text: "\"Which earlier days are still waiting for a warmer temperature, and does today resolve any of them?\" When a warm day arrives, it answers the days closest behind it first: the most recent unresolved days. \"Most recent first\" is LIFO, which points to a stack.",
+      },
+      {
+        label: "Store indices, not temperatures",
+        text: "The answer is a distance in days. If the stack held temperatures, you couldn't compute the gap. Holding indices makes the wait just `current_index − resolved_index`. So the stack keeps indices of days that haven't yet found a warmer day.",
+      },
+      {
+        label: "The monotonic stack",
+        text: "Walk the array. For each day `i`, while the stack is non-empty and today is warmer than the day on top (`temperatures[i] > temperatures[stack[-1]]`), that top day has found its warmer day: pop it and set `answer[popped] = i − popped`. Keep popping as long as today beats the new top. Then push `i`, since it's now waiting for its own warmer day. The stack always holds indices in decreasing temperature order: that's the \"monotonic\" part.",
+      },
+      {
+        label: "Why one warm day can resolve many",
+        text: "A sudden warm day pops a whole run of cooler days off the stack in one `while` loop: each of them was waiting, and today answers them all at once. Days left on the stack at the end never found anything warmer, so their `0` default stands.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: every index enters and leaves the stack at most once. O(n) space for the stack and the answer array.",
+      },
+    ],
+    insight:
+      "The core idea: keep a stack of indices still waiting for a warmer day, in decreasing-temperature order. Each new day pops and resolves every waiting day it's warmer than, and the index gap is the wait.",
+    language: "python",
+    code: `class Solution:
+    def dailyTemperatures(self, temperatures: list[int]) -> list[int]:
+        answer = [0] * len(temperatures)
+        stack = []
+
+        for t_ind in range(len(temperatures)):
+            while stack and temperatures[t_ind] > temperatures[stack[-1]]:
+                pop_ind = stack.pop()
+                answer[pop_ind] = t_ind - pop_ind
+            stack.append(t_ind)
+
+        return answer`,
+    learned: [
+      "The monotonic stack pattern (\"for each element, find the next one that's greater/smaller\") stores indices and keeps them in sorted-by-value order. A new element pops everything it beats, resolving each in O(1). It runs on `append`, `pop`, and `stack[-1]` inside a `while`.",
+      "A stack (LIFO), not a queue (FIFO), because a warmer day resolves the most recent waiting days first. Reaching for a queue here is what makes the logic tangle: it processes from the wrong end.",
+      "Store indices so the answer (`i − popped`) is a distance, not a value comparison.",
+      "`answer = [0] * n` is safe here and doubles as the default for never-resolved days: ints are immutable, so you only ever repoint a slot (`answer[i] = ...`), never mutate a shared object. (The `[[]] * n` trap only applies to mutable elements.)",
+    ],
+    gotchas: [
+      "The pop loop is a `while`, not an `if`: a single warm day can clear several waiting days off the stack at once.",
+      "`stack and temperatures[i] > temperatures[stack[-1]]`: the `and` short-circuits, so `stack[-1]` is only read when the stack is non-empty, avoiding an index error on an empty stack.",
+      "Each index is pushed once and popped at most once, so despite the nested `while`, the whole thing is O(n), not O(n²).",
     ],
   },
   28: {

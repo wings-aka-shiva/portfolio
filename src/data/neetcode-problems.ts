@@ -41,7 +41,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   // Sliding Window
   { id: 15,  topic: "Sliding Window",            title: "Best Time to Buy and Sell Stock",                 difficulty: "Easy",   slug: "best-time-to-buy-and-sell-stock",                 solved: true, leetcodeUrl: lc("best-time-to-buy-and-sell-stock") },
   { id: 16,  topic: "Sliding Window",            title: "Longest Substring Without Repeating Characters",  difficulty: "Medium", slug: "longest-substring-without-repeating-characters",  solved: true, leetcodeUrl: lc("longest-substring-without-repeating-characters") },
-  { id: 17,  topic: "Sliding Window",            title: "Longest Repeating Character Replacement",         difficulty: "Medium", slug: "longest-repeating-character-replacement",         solved: false, leetcodeUrl: lc("longest-repeating-character-replacement") },
+  { id: 17,  topic: "Sliding Window",            title: "Longest Repeating Character Replacement",         difficulty: "Medium", slug: "longest-repeating-character-replacement",         solved: true, leetcodeUrl: lc("longest-repeating-character-replacement") },
   { id: 18,  topic: "Sliding Window",            title: "Permutation in String",                           difficulty: "Medium", slug: "permutation-in-string",                           solved: false, leetcodeUrl: lc("permutation-in-string") },
   { id: 19,  topic: "Sliding Window",            title: "Minimum Window Substring",                        difficulty: "Hard",   slug: "minimum-window-substring",                        solved: false, leetcodeUrl: lc("minimum-window-substring") },
   { id: 20,  topic: "Sliding Window",            title: "Sliding Window Maximum",                          difficulty: "Hard",   slug: "sliding-window-maximum",                          solved: false, leetcodeUrl: lc("sliding-window-maximum") },
@@ -50,8 +50,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 21,  topic: "Stack",                     title: "Valid Parentheses",                               difficulty: "Easy",   slug: "valid-parentheses",                               solved: true,  leetcodeUrl: lc("valid-parentheses") },
   { id: 22,  topic: "Stack",                     title: "Min Stack",                                       difficulty: "Medium", slug: "min-stack",                                       solved: true,  leetcodeUrl: lc("min-stack") },
   { id: 23,  topic: "Stack",                     title: "Evaluate Reverse Polish Notation",                difficulty: "Medium", slug: "evaluate-reverse-polish-notation",                solved: true, leetcodeUrl: lc("evaluate-reverse-polish-notation") },
-  { id: 24,  topic: "Stack",                     title: "Generate Parentheses",                            difficulty: "Medium", slug: "generate-parentheses",                            solved: false, leetcodeUrl: lc("generate-parentheses") },
-  { id: 25,  topic: "Stack",                     title: "Daily Temperatures",                              difficulty: "Medium", slug: "daily-temperatures",                              solved: false, leetcodeUrl: lc("daily-temperatures") },
+  { id: 25,  topic: "Stack",                     title: "Daily Temperatures",                              difficulty: "Medium", slug: "daily-temperatures",                              solved: true, leetcodeUrl: lc("daily-temperatures") },
   { id: 26,  topic: "Stack",                     title: "Car Fleet",                                       difficulty: "Medium", slug: "car-fleet",                                       solved: false, leetcodeUrl: lc("car-fleet") },
   { id: 27,  topic: "Stack",                     title: "Largest Rectangle in Histogram",                  difficulty: "Hard",   slug: "largest-rectangle-in-histogram",                  solved: false, leetcodeUrl: lc("largest-rectangle-in-histogram") },
 
@@ -104,7 +103,8 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 67,  topic: "Heap / Priority Queue",     title: "Find Median from Data Stream",                    difficulty: "Hard",   slug: "find-median-from-data-stream",                    solved: false, leetcodeUrl: lc("find-median-from-data-stream") },
 
   // Backtracking
-  { id: 68,  topic: "Backtracking",              title: "Subsets",                                         difficulty: "Medium", slug: "subsets",                                         solved: false, leetcodeUrl: lc("subsets") },
+  { id: 24,  topic: "Backtracking",              title: "Generate Parentheses",                            difficulty: "Medium", slug: "generate-parentheses",                            solved: false, leetcodeUrl: lc("generate-parentheses") },
+  { id: 68,  topic: "Backtracking",            title: "Subsets",                                         difficulty: "Medium", slug: "subsets",                                         solved: false, leetcodeUrl: lc("subsets") },
   { id: 69,  topic: "Backtracking",              title: "Combination Sum",                                 difficulty: "Medium", slug: "combination-sum",                                 solved: false, leetcodeUrl: lc("combination-sum") },
   { id: 70,  topic: "Backtracking",              title: "Permutations",                                    difficulty: "Medium", slug: "permutations",                                    solved: false, leetcodeUrl: lc("permutations") },
   { id: 71,  topic: "Backtracking",              title: "Subsets II",                                      difficulty: "Medium", slug: "subsets-ii",                                      solved: false, leetcodeUrl: lc("subsets-ii") },
