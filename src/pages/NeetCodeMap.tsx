@@ -4,7 +4,6 @@ import { BlogBackLink } from "../components/ui/BlogBackLink";
 import { useFromHomeState } from "../hooks/useFromHome";
 import KofiPanel from "../components/ui/KofiPanel";
 import ThoughtButton from "../components/ui/ThoughtButton";
-import PythonSwitchNotice from "../components/ui/PythonSwitchNotice";
 import SolutionWriteup from "../components/neetcode/SolutionWriteup";
 import CodeBlock from "../components/neetcode/CodeBlock";
 import { getSolution } from "../data/neetcode-solutions";
@@ -1822,7 +1821,6 @@ function NeetCodeMap() {
 
   return (
     <div style={{ paddingTop: `${NAV_H}px` }}>
-      <PythonSwitchNotice />
       {toastJSX}
       {topBarJSX}
 
