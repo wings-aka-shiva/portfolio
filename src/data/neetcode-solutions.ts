@@ -605,6 +605,77 @@ class Solution:
       "Don't be tempted to \"fix\" the stale `max_freq` by recomputing it on each shrink: it's correct as-is and recomputing only adds cost.",
     ],
   },
+  18: {
+    id: 18,
+    date: "2026-12-13",
+    lcNumber: 567,
+    tc: "O(n)",
+    summary:
+      "Given `s1` and `s2`, return `True` if some permutation of `s1` appears as a contiguous substring of `s2`.",
+    approach: [
+      {
+        label: "What \"a permutation as a substring\" really means",
+        text: "A permutation of `s1` is any rearrangement: same letters, same counts, any order. So the question becomes: is there a window in `s2`, exactly `len(s1)` long, whose letter counts match `s1`'s letter counts? Order inside the window doesn't matter at all, only the counts.",
+      },
+      {
+        label: "Fixed-size sliding window",
+        text: "Since any valid match must be exactly `len(s1)` characters, you slide a window of that fixed length across `s2`. Keep a running frequency count of the letters inside the current window, and compare it against `s1`'s frequency count. If they ever match, you've found a permutation.",
+      },
+      {
+        label: "Counting with a 26-slot array",
+        text: "Both `need` (s1's counts) and `window` (the current window's counts) are arrays of length 26, one slot per lowercase letter, indexed by `ord(ch) - ord('a')`. First, fill `need` from `s1`. Then slide.",
+      },
+      {
+        label: "Maintaining the window in O(1) per step",
+        text: "Each step, add the incoming character on the right (`window[...] += 1`). Once the window has grown past `len(s1)` characters (i.e. `i >= len(s1)`), drop the character that falls off the left. That leaving character is always at index `i - len(s1)`, so no separate left pointer is needed. The window stays exactly `len(s1)` wide.",
+      },
+      {
+        label: "The check is one line",
+        text: "`if window == need`: Python compares the two 26-element lists element by element. A permutation is precisely \"same counts,\" so that equality is the permutation test.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time for a fixed 26-letter alphabet: one pass over `s2`, with each `window == need` comparing a constant 26 slots. Space O(1): two fixed 26-element arrays.",
+      },
+      {
+        label: "Optimization note",
+        text: "The `window == need` comparison re-scans 26 slots each step. You can instead track a `matches` counter (how many of the 26 buckets currently agree) and update it incrementally as counts change, giving true O(n) independent of alphabet size. For 26 lowercase letters the difference is a constant factor that doesn't matter, but for a large alphabet (Unicode) the counter version is the one to reach for.",
+      },
+    ],
+    insight:
+      "The core idea: a permutation match is a fixed-length window whose letter counts equal `s1`'s. So slide a constant-width window, update counts in O(1) each step, and compare the two count arrays.",
+    language: "python",
+    code: `class Solution:
+    def checkInclusion(self, s1: str, s2: str) -> bool:
+        if len(s1) > len(s2):
+            return False
+
+        need = [0] * 26
+        window = [0] * 26
+
+        for ch in s1:
+            need[ord(ch) - ord('a')] += 1
+
+        for i in range(len(s2)):
+            window[ord(s2[i]) - ord('a')] += 1
+
+            if i >= len(s1):
+                window[ord(s2[i - len(s1)]) - ord('a')] -= 1
+
+            if window == need:
+                return True
+
+        return False`,
+    learned: [
+      "An anagram/permutation check reduces to comparing letter-frequency arrays: order is irrelevant, only counts matter. `window == need` compares two lists element-by-element in one line, which is the permutation test.",
+      "For a fixed-size sliding window, you don't need a separate `left` pointer: the character leaving on the left is always at `i - len(s1)`. One index expression replaces all the pointer bookkeeping.",
+      "Guard `len(s1) > len(s2)` up front: if `s1` is longer than `s2`, no window could ever fit it, so return early.",
+    ],
+    gotchas: [
+      "The left-removal only kicks in once `i >= len(s1)`: before that, the window is still growing to full size and nothing should leave yet.",
+      "Both arrays must be length 26 and indexed the same way (`ord(ch) - ord('a')`), or the comparison is meaningless.",
+    ],
+  },
   21: {
     id: 21,
     date: "2026-11-25",
