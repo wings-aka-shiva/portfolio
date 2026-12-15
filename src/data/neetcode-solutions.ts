@@ -922,6 +922,75 @@ class Solution:
       "Each index is pushed once and popped at most once, so despite the nested `while`, the whole thing is O(n), not O(n²).",
     ],
   },
+  26: {
+    id: 26,
+    date: "2026-12-15",
+    lcNumber: 853,
+    tc: "O(n log n)",
+    summary:
+      "n cars head toward a target mile, each with a start position and speed. A faster car behind catches up to a slower one and then travels at the slower speed: it can't pass. A fleet is one or more cars bunched together. Count how many fleets reach the target.",
+    approach: [
+      {
+        label: "Turn each car into a single number: its time to the target",
+        text: "A car at `pos` with speed `spd` would reach the target in `(target − pos) / spd` hours if nothing blocked it. This collapses position and speed into one comparable value: arrival time. Two cars end up in the same fleet based entirely on how these times relate.",
+      },
+      {
+        label: "Process from the car closest to the target, going backward",
+        text: "Sort cars by position descending. The car nearest the target leads: nothing ahead of it to catch. Then consider each car behind it, in order. This direction is essential: whether a car forms its own fleet depends on the fleet ahead of it, so you must know the leaders before the followers.",
+      },
+      {
+        label: "The merge rule",
+        text: "Keep the current lead fleet's arrival time. For each car behind: if its solo time is greater than the lead, it's slower, arrives later and can never catch up, so it starts a new fleet and becomes the new lead. If its time is ≤ the lead, it would arrive sooner unimpeded, but it's stuck behind and merges into the fleet ahead, arriving at the fleet's (later) time: not a new fleet.",
+      },
+      {
+        label: "Why compare against the max (the lead)",
+        text: "When a car merges, the fleet travels at the slower speed, so the fleet's arrival time is the larger of the two. That larger time is what the next car behind must clear to stay separate, so you carry the running max as the lead, and only a car exceeding it breaks away.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n log n) time: dominated by the sort; the single pass afterward is O(n). Space O(n) for the paired-and-sorted list.",
+      },
+    ],
+    insight:
+      "The core idea: convert each car to its unobstructed arrival time, walk from the front of the pack backward, and count a new fleet every time a car arrives later than the fleet ahead, because a later car can never be caught.",
+    language: "python",
+    code: `class Solution:
+    def carFleet(self, target: int, position: list[int], speed: list[int]) -> int:
+        pos_speed = sorted(zip(position, speed), reverse=True)
+        total_fleets, max_curr_fleet_moves = 0, 0
+
+        for pos, spd in pos_speed:
+            curr_moves = (target - pos) / spd
+            if curr_moves > max_curr_fleet_moves:
+                total_fleets += 1
+                max_curr_fleet_moves = curr_moves
+
+        return total_fleets`,
+    alternative: {
+      label: "The stack version, and why it's the same thing",
+      text: "This is usually filed as a stack problem. The canonical form pushes each new fleet's arrival time onto a stack:",
+      code: `class Solution:
+    def carFleet(self, target: int, position: list[int], speed: list[int]) -> int:
+        stack = []
+        for pos, spd in sorted(zip(position, speed), reverse=True):
+            time = (target - pos) / spd
+            if not stack or time > stack[-1]:
+                stack.append(time)      # arrives later → new fleet
+        return len(stack)`,
+      footer:
+        "You push a car's time only when it's greater than the top (the current lead), because a later-arriving car can't be caught and leads its own fleet. A car with a smaller-or-equal time merges forward and never goes on the stack. The answer is the stack's size. But notice: you only ever read the top of this stack, never anything deeper, and the times pushed are strictly increasing. So the stack degenerates into two facts: its top (the lead time) and its height (the fleet count). My solution replaces the stack body with `max_curr_fleet_moves` (the top) and `total_fleets` (the size). Same algorithm, minus a structure I'd never fully use.",
+    },
+    learned: [
+      "Collapsing two parameters (position, speed) into one comparable quantity (arrival time) is what makes the problem tractable: fleet membership is entirely a question of relative arrival times.",
+      "`sorted(zip(a, b), reverse=True)` pairs two parallel lists into tuples and sorts them by the first element (position) descending, keeping each car's speed glued to its position through the sort.",
+      "A \"stack\" that you only ever read at its top, with monotonic contents, collapses to a single variable plus a counter. Recognising that is a better grasp than rote-pushing: it's the difference between knowing the pattern and knowing why it works.",
+    ],
+    gotchas: [
+      "Use true division `/`, not `//`. Integer division truncates, so cars arriving at 3.0 and 3.5 would both floor to 3 and falsely merge. The exact float time keeps distinct arrivals distinct.",
+      "Direction matters: sort descending by position and process closest-to-target first. Going the other way, you'd be deciding a car's fate before knowing the fleet ahead of it.",
+      "Starting the lead at 0 is safe: every car's time is strictly positive (positions are below the target), so the first (closest) car always counts as a fleet.",
+    ],
+  },
   28: {
     id: 28,
     date: "2026-11-25",
