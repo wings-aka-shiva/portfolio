@@ -51,7 +51,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 22,  topic: "Stack",                     title: "Min Stack",                                       difficulty: "Medium", slug: "min-stack",                                       solved: true,  leetcodeUrl: lc("min-stack") },
   { id: 23,  topic: "Stack",                     title: "Evaluate Reverse Polish Notation",                difficulty: "Medium", slug: "evaluate-reverse-polish-notation",                solved: true, leetcodeUrl: lc("evaluate-reverse-polish-notation") },
   { id: 25,  topic: "Stack",                     title: "Daily Temperatures",                              difficulty: "Medium", slug: "daily-temperatures",                              solved: true, leetcodeUrl: lc("daily-temperatures") },
-  { id: 26,  topic: "Stack",                     title: "Car Fleet",                                       difficulty: "Medium", slug: "car-fleet",                                       solved: false, leetcodeUrl: lc("car-fleet") },
+  { id: 26,  topic: "Stack",                     title: "Car Fleet",                                       difficulty: "Medium", slug: "car-fleet",                                       solved: true, leetcodeUrl: lc("car-fleet") },
   { id: 27,  topic: "Stack",                     title: "Largest Rectangle in Histogram",                  difficulty: "Hard",   slug: "largest-rectangle-in-histogram",                  solved: false, leetcodeUrl: lc("largest-rectangle-in-histogram") },
 
   // Binary Search
