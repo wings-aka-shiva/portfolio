@@ -1975,6 +1975,166 @@ class Solution:
       "Guard `node is None` at the very top for the empty-graph case; otherwise you'd try to build a root from nothing.",
     ],
   },
+  84: {
+    id: 84,
+    date: "2026-12-19",
+    lcNumber: 994,
+    tc: "O(m·n)",
+    summary:
+      "A grid has empty cells (0), fresh oranges (1), and rotten ones (2). Each minute, every fresh orange adjacent (4-directionally) to a rotten one rots. Return the minutes until no fresh orange remains, or -1 if some can never rot.",
+    approach: [
+      {
+        label: "\"Spreads to all neighbors each minute, simultaneously\" is multi-source BFS",
+        text: "Rot doesn't spread from one source: every rotten orange rots its neighbors at the same time. So this is BFS starting from all rotten oranges at once. And because we want minutes (shortest spread time), it must be BFS, not DFS. BFS expands in concentric rings, so each orange rots at exactly its shortest distance from any rotten source, which is the minute it turns.",
+      },
+      {
+        label: "Seed the queue with every rotten orange, and count the fresh ones",
+        text: "Scan the grid once. Push all initially-rotten oranges into the queue (they all start spreading at minute 0 together), and tally the fresh oranges so you can later tell whether any survive.",
+      },
+      {
+        label: "Process level by level: each level is one minute",
+        text: "The crucial trick is to process the queue one full level at a time. Snapshot `len(queue)` before the inner loop, then process exactly that many oranges: those are all the oranges that rotted at the current minute. Any neighbors they rot get pushed and belong to the next minute. After finishing a level, increment `time`.",
+      },
+      {
+        label: "Rot and mark in one step",
+        text: "When a rotten orange finds a fresh neighbor, set it to 2 and push it. Setting it to 2 immediately is the visited-marker: the `== 1` guard means no cell is ever rotted or pushed twice, even if two rotten oranges touch the same fresh one in the same minute.",
+      },
+      {
+        label: "The impossible case and the two edge guards",
+        text: "Decrement the fresh count each time you rot one. At the end, if any fresh remain (walled off, unreachable), return -1. Two guards matter: return 0 upfront if there were no fresh oranges to begin with, and guard the BFS loop with `fresh_oranges > 0` so the final drain round, where the queue empties but nothing new rots, doesn't over-count the time by one.",
+      },
+      {
+        label: "Complexity",
+        text: "O(m·n) time: each cell is enqueued and processed at most once. O(m·n) space for the queue in the worst case (grid full of rotten oranges).",
+      },
+    ],
+    insight:
+      "The core idea: BFS outward from all rotten oranges at once, counting one minute per level, marking rotted cells immediately, and checking at the end whether every fresh orange was reached.",
+    language: "python",
+    code: `from collections import deque
+
+class Solution:
+    def rotTheNeighbors(self, pair: tuple[int, int], grid: list[list[int]], rows: int, cols: int, queue: deque, fresh_oranges: int) -> int:
+        x, y = pair
+        row_col_pairs = [(0, -1), (0, 1), (-1, 0), (1, 0)]
+
+        for row, col in row_col_pairs:
+            if row+x < 0 or row+x >= rows or col+y < 0 or col+y >= cols:
+                continue
+            elif grid[row+x][col+y] == 1:
+                grid[row+x][col+y] = 2
+                queue.append((row+x, col+y))
+                fresh_oranges -= 1
+
+        return fresh_oranges
+
+    def orangesRotting(self, grid: list[list[int]]) -> int:
+        queue = deque()
+        fresh_oranges, time = 0, 0
+        rows, cols = len(grid), len(grid[0])
+
+        for row in range(rows):
+            for col in range(cols):
+                if grid[row][col] == 1:
+                    fresh_oranges += 1
+                elif grid[row][col] == 2:
+                    queue.append((row, col))
+
+        if fresh_oranges == 0:
+            return 0
+
+        while queue and fresh_oranges > 0:
+            for index in range(len(queue)):
+                fresh_oranges = self.rotTheNeighbors(queue.popleft(), grid, rows, cols, queue, fresh_oranges)
+            time += 1
+
+        return time if fresh_oranges == 0 else -1`,
+    learned: [
+      "\"Shortest time for something to spread\" is BFS, never DFS. BFS reaches each cell by its shortest distance from a source, which is the minute it rots. DFS could reach a cell by a longer path first and record the wrong time.",
+      "Multi-source BFS: seed the queue with all starting points up front, then process level by level. Each level drained is one unit of time. Snapshot `len(queue)` before the level loop so the current minute's oranges don't blend with the next minute's.",
+      "Marking a cell the instant you rot it (`grid[row+x][col+y] = 2`) is what stops double-processing: the `== 1` guard then blocks any re-push, even when two rotten oranges share a fresh neighbour in the same minute. Any value other than 1 would block the re-push; what matters is marking immediately.",
+      "The grid is passed into the helper and mutated in place: one shared object, so the rotting propagates across calls without returning the grid. The `fresh_oranges` int, being immutable, is returned and reassigned.",
+    ],
+    gotchas: [
+      "Guard the loop with `fresh_oranges > 0`, not just `while queue`. Otherwise the final round, where the queue drains but nothing rots, adds a phantom extra minute.",
+      "The final return is `time if fresh_oranges == 0 else -1`. Writing `time if fresh_oranges else -1` (bare truthiness) inverts it: a non-zero count means leftovers, which means failure. When zero is the success state, make the `== 0` explicit.",
+      "Bounds use `>= rows` / `>= cols` (count, not last index), and a grid with no fresh oranges returns 0 before the loop.",
+    ],
+  },
+  85: {
+    id: 85,
+    date: "2026-12-20",
+    lcNumber: 417,
+    tc: "O(m·n)",
+    summary:
+      "An m x n grid of heights borders the Pacific (top + left edges) and Atlantic (bottom + right edges). Water flows from a cell to a neighbor if the neighbor's height is ≤ the current. Return every cell from which water can reach both oceans.",
+    approach: [
+      {
+        label: "The brute-force trap",
+        text: "The natural first idea is \"from each cell, can water reach an ocean?\" But that runs a search from all m·n cells, each potentially crossing the whole grid, heading toward O((m·n)²). The reframe below avoids it entirely.",
+      },
+      {
+        label: "Flip the question: flood from the oceans, not toward them",
+        text: "Instead of asking \"can water leave this cell and reach an ocean?\", ask \"which cells can drain into this ocean?\" Start at the ocean's border cells (which trivially touch it) and flood inland, marking every cell that can send water to that ocean. Do this once per ocean.",
+      },
+      {
+        label: "Reverse the flow condition",
+        text: "Forward, water flows from cur to a neighbor if the neighbor is lower or equal. Going backward from the ocean, you step from cur to a neighbor only if that neighbor is higher or equal, because water could flow from that higher neighbor down into cur, which already reaches the ocean. So the inland flood climbs uphill-or-level.",
+      },
+      {
+        label: "Two independent floods, then intersect",
+        text: "Flood inland from the Pacific border → the set of all cells draining to the Pacific. Flood inland from the Atlantic border → all cells draining to the Atlantic. Neither flood knows about the other ocean. A cell in both sets drains to both: that's the answer, via set intersection.",
+      },
+      {
+        label: "The set is visited-marker and result in one",
+        text: "Each flood marks a cell the moment it arrives (add to the set), and refuses to re-enter a cell already in the set. That same set is then intersected at the end. One structure, both jobs.",
+      },
+      {
+        label: "Complexity",
+        text: "O(m·n) time: each ocean's flood visits every cell at most once, and there are two floods. O(m·n) space for the two sets and the recursion stack.",
+      },
+    ],
+    insight:
+      "The core idea: reverse the problem. Flood inland from each ocean's shore (moving to higher-or-equal neighbors), giving two \"can reach this ocean\" sets, and return their intersection.",
+    language: "python",
+    code: `class Solution:
+    def pacificAtlantic(self, heights: list[list[int]]) -> list[list[int]]:
+        rows = len(heights)
+        cols = len(heights[0])
+        pacific_dfs = set()
+        atlantic_dfs = set()
+
+        for row in range(rows):
+            self.dfs(heights, row, 0, pacific_dfs, rows, cols)
+        for row in range(rows):
+            self.dfs(heights, row, cols - 1, atlantic_dfs, rows, cols)
+        for col in range(cols):
+            self.dfs(heights, 0, col, pacific_dfs, rows, cols)
+        for col in range(cols):
+            self.dfs(heights, rows - 1, col, atlantic_dfs, rows, cols)
+
+        return [[r, c] for r, c in pacific_dfs & atlantic_dfs]
+
+    def dfs(self, heights: list[list[int]], row: int, col: int, ocean_set: set, rows: int, cols: int) -> None:
+        ocean_set.add((row, col))
+
+        for r, c in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            nr, nc = row + r, col + c
+            if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in ocean_set and heights[nr][nc] >= heights[row][col]:
+                self.dfs(heights, nr, nc, ocean_set, rows, cols)`,
+    learned: [
+      "Reverse the search when \"from every source to a destination\" is expensive. Flooding outward from the destinations (the oceans) and intersecting is O(m·n) total, versus O((m·n)²) for per-cell searches. Recognising when to run the graph backward is the key insight.",
+      "The backward flood uses the reversed condition: move to a neighbour that's `>=` the current height, because that higher neighbour's water drains down into a cell already known to reach the ocean.",
+      "In a flood DFS, mark the current cell on entry, then loop neighbours with one combined guard: in-bounds and not-visited and condition. Without the not-visited check, two equal-height neighbours keep recursing into each other forever, since `>=` lets the flood step both ways between them.",
+      "`0 <= nr < rows` (chained comparison) bounds-checks both directions cleanly. A one-sided `nr < rows` would let -1 through, and Python would silently wrap it to the last row via negative indexing.",
+      "A set of `(r, c)` tuples serves as both the visited-marker during the flood and the container for the final Pacific & Atlantic intersection.",
+    ],
+    gotchas: [
+      "The flood climbs uphill (`>=`), not downhill. Reversing the natural flow direction is the whole trick, and getting it backward gives the wrong set.",
+      "`pacific_dfs & atlantic_dfs` is set intersection (the `&` operator), not `and`. `a and b` returns `b` whenever `a` is non-empty, so you'd silently get the whole Atlantic set: a wrong answer with no error.",
+      "Cells are stored as tuples (hashable, set-compatible) and converted to `[r, c]` lists at the end to match the required output format.",
+    ],
+  },
 };
 
 export function getSolution(id: number): NeetCodeSolution | undefined {
