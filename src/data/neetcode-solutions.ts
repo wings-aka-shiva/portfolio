@@ -2061,6 +2061,80 @@ class Solution:
       "Bounds use `>= rows` / `>= cols` (count, not last index), and a grid with no fresh oranges returns 0 before the loop.",
     ],
   },
+  85: {
+    id: 85,
+    date: "2026-12-20",
+    lcNumber: 417,
+    tc: "O(m·n)",
+    summary:
+      "An m x n grid of heights borders the Pacific (top + left edges) and Atlantic (bottom + right edges). Water flows from a cell to a neighbor if the neighbor's height is ≤ the current. Return every cell from which water can reach both oceans.",
+    approach: [
+      {
+        label: "The brute-force trap",
+        text: "The natural first idea is \"from each cell, can water reach an ocean?\" But that runs a search from all m·n cells, each potentially crossing the whole grid, heading toward O((m·n)²). The reframe below avoids it entirely.",
+      },
+      {
+        label: "Flip the question: flood from the oceans, not toward them",
+        text: "Instead of asking \"can water leave this cell and reach an ocean?\", ask \"which cells can drain into this ocean?\" Start at the ocean's border cells (which trivially touch it) and flood inland, marking every cell that can send water to that ocean. Do this once per ocean.",
+      },
+      {
+        label: "Reverse the flow condition",
+        text: "Forward, water flows from cur to a neighbor if the neighbor is lower or equal. Going backward from the ocean, you step from cur to a neighbor only if that neighbor is higher or equal, because water could flow from that higher neighbor down into cur, which already reaches the ocean. So the inland flood climbs uphill-or-level.",
+      },
+      {
+        label: "Two independent floods, then intersect",
+        text: "Flood inland from the Pacific border → the set of all cells draining to the Pacific. Flood inland from the Atlantic border → all cells draining to the Atlantic. Neither flood knows about the other ocean. A cell in both sets drains to both: that's the answer, via set intersection.",
+      },
+      {
+        label: "The set is visited-marker and result in one",
+        text: "Each flood marks a cell the moment it arrives (add to the set), and refuses to re-enter a cell already in the set. That same set is then intersected at the end. One structure, both jobs.",
+      },
+      {
+        label: "Complexity",
+        text: "O(m·n) time: each ocean's flood visits every cell at most once, and there are two floods. O(m·n) space for the two sets and the recursion stack.",
+      },
+    ],
+    insight:
+      "The core idea: reverse the problem. Flood inland from each ocean's shore (moving to higher-or-equal neighbors), giving two \"can reach this ocean\" sets, and return their intersection.",
+    language: "python",
+    code: `class Solution:
+    def pacificAtlantic(self, heights: list[list[int]]) -> list[list[int]]:
+        rows = len(heights)
+        cols = len(heights[0])
+        pacific_dfs = set()
+        atlantic_dfs = set()
+
+        for row in range(rows):
+            self.dfs(heights, row, 0, pacific_dfs, rows, cols)
+        for row in range(rows):
+            self.dfs(heights, row, cols - 1, atlantic_dfs, rows, cols)
+        for col in range(cols):
+            self.dfs(heights, 0, col, pacific_dfs, rows, cols)
+        for col in range(cols):
+            self.dfs(heights, rows - 1, col, atlantic_dfs, rows, cols)
+
+        return [[r, c] for r, c in pacific_dfs & atlantic_dfs]
+
+    def dfs(self, heights: list[list[int]], row: int, col: int, ocean_set: set, rows: int, cols: int) -> None:
+        ocean_set.add((row, col))
+
+        for r, c in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            nr, nc = row + r, col + c
+            if 0 <= nr < rows and 0 <= nc < cols and (nr, nc) not in ocean_set and heights[nr][nc] >= heights[row][col]:
+                self.dfs(heights, nr, nc, ocean_set, rows, cols)`,
+    learned: [
+      "Reverse the search when \"from every source to a destination\" is expensive. Flooding outward from the destinations (the oceans) and intersecting is O(m·n) total, versus O((m·n)²) for per-cell searches. Recognising when to run the graph backward is the key insight.",
+      "The backward flood uses the reversed condition: move to a neighbour that's `>=` the current height, because that higher neighbour's water drains down into a cell already known to reach the ocean.",
+      "In a flood DFS, mark the current cell on entry, then loop neighbours with one combined guard: in-bounds and not-visited and condition. Without the not-visited check, two equal-height neighbours keep recursing into each other forever, since `>=` lets the flood step both ways between them.",
+      "`0 <= nr < rows` (chained comparison) bounds-checks both directions cleanly. A one-sided `nr < rows` would let -1 through, and Python would silently wrap it to the last row via negative indexing.",
+      "A set of `(r, c)` tuples serves as both the visited-marker during the flood and the container for the final Pacific & Atlantic intersection.",
+    ],
+    gotchas: [
+      "The flood climbs uphill (`>=`), not downhill. Reversing the natural flow direction is the whole trick, and getting it backward gives the wrong set.",
+      "`pacific_dfs & atlantic_dfs` is set intersection (the `&` operator), not `and`. `a and b` returns `b` whenever `a` is non-empty, so you'd silently get the whole Atlantic set: a wrong answer with no error.",
+      "Cells are stored as tuples (hashable, set-compatible) and converted to `[r, c]` lists at the end to match the required output format.",
+    ],
+  },
 };
 
 export function getSolution(id: number): NeetCodeSolution | undefined {
