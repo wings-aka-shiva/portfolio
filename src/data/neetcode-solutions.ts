@@ -1639,6 +1639,197 @@ class Solution:
       "`self.max_diameter` must be initialised before the recursion starts and read after it finishes: the recursive calls only ever mutate it as a side effect, and the actual return of `maxNodesUnder(root)` (the root's height) is discarded.",
     ],
   },
+  49: {
+    id: 49,
+    date: "2026-12-23",
+    lcNumber: 110,
+    tc: "O(n)",
+    summary:
+      "Determine whether a binary tree is height-balanced: every node's left and right subtree heights differ by at most 1.",
+    approach: [
+      {
+        label: "\"Balanced\" is a condition on every node, not just the root",
+        text: "It's tempting to compare only the root's two subtree heights, but balance must hold at every node. A tree can look balanced at the top while a node deep inside is lopsided. So any solution has to verify the height-difference condition at all nodes.",
+      },
+      {
+        label: "The naive version recomputes heights",
+        text: "You could write a height function and, at every node, call it on both children and check the difference. But computing a node's height walks its whole subtree, and you'd do that at every node, so heights get recomputed over and over. That's O(n log n) even on a balanced tree, with an O(n²) upper bound.",
+      },
+      {
+        label: "Derive the fix from a real question: \"how do I report the anomaly upward?\"",
+        text: "Walk to the deepest node: it has no children, so both sides return height 0. Going back up, each node returns `max(left, right) + 1`. Now suppose at some node the two returned heights differ by more than 1: that's the moment of imbalance. The function's job was to return a height… so how does it also tell its caller \"I found a problem, abort\"? It needs a signal the caller can recognize.",
+      },
+      {
+        label: "Pick a value a height can never be: a negative sentinel",
+        text: "Heights are always ≥ 0, so -1 can never be a legitimate height. That makes it a perfect \"unbalanced found\" flag. The height function returns the real height normally, but returns -1 the instant it detects imbalance: either because a child already returned -1, or because this node's own two heights differ by more than 1.",
+      },
+      {
+        label: "The signal climbs to the root",
+        text: "Each caller first checks what its child returned. If it's -1, the caller immediately returns -1 too, without further work, so the anomaly propagates straight up the call chain. `isBalanced` just asks whether the root came back as -1.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: every node's height is computed exactly once. O(h) space for the recursion stack, where h is the tree height.",
+      },
+    ],
+    insight:
+      "The core idea: make one DFS compute every height and detect imbalance at the same time, by overloading the return value. A real height means \"fine so far,\" and -1 is the courier that carries \"unbalanced, stop\" up the recursion.",
+    language: "python",
+    code: `class Solution:
+    def isBalanced(self, root: TreeNode | None) -> bool:
+        if self.height(root) == -1:
+            return False
+        return True
+
+    def height(self, root: TreeNode | None) -> int:
+        if root is None:
+            return 0
+
+        left = self.height(root.left)
+        if left == -1:
+            return -1
+
+        right = self.height(root.right)
+        if right == -1:
+            return -1
+
+        if abs(left - right) > 1:
+            return -1
+
+        return max(left, right) + 1`,
+    learned: [
+      "A sentinel, a value the function could never legitimately return, lets one function carry two meanings in a single return value. Heights are always ≥ 0, so -1 safely means \"unbalanced,\" with no risk of being mistaken for a real height.",
+      "This collapses two separate walks (compute height, then check balance) into one DFS that does both, turning repeated height work into O(n). Same \"return extra info up the recursion\" trick as Diameter: there it was a running max, here it's a -1 flag.",
+      "Checking `if left == -1` before recursing into the right subtree is an early exit: once imbalance is known, you stop doing work and just propagate the signal upward.",
+    ],
+    gotchas: [
+      "Balance must be checked at every node. Returning a verdict based only on the root's two subtree heights passes some trees that are actually unbalanced deeper down.",
+      "The sentinel must be impossible as a real result. -1 works precisely because heights can't be negative; a value that could be a legitimate height would be indistinguishable from the signal.",
+      "A fully skewed tree can be up to 5000 deep here, well past Python's default recursion limit of 1000. The recursion really goes that deep, because imbalance is only detected on the way back up. An extremely deep tree could hit `RecursionError`, fixable with `sys.setrecursionlimit` (or an iterative traversal) if an interviewer pushes on it.",
+    ],
+  },
+  50: {
+    id: 50,
+    date: "2026-12-23",
+    lcNumber: 100,
+    tc: "O(n)",
+    summary:
+      "Given the roots of two binary trees `p` and `q`, decide whether they're identical: same structure and same values at every position.",
+    approach: [
+      {
+        label: "\"Same tree\" is a recursive condition",
+        text: "Two trees are identical if their roots match in value and their left subtrees are identical and their right subtrees are identical. That self-similar definition (the answer for a node depends on the answers for its children) is exactly what recursion expresses.",
+      },
+      {
+        label: "The base case: both empty",
+        text: "Walk to the bottom. If both nodes are `None` at the same spot, there's nothing to compare and nothing mismatched, so this pair is \"same\" → return `True`. This is what lets two trees agree all the way down to their empty leaves.",
+      },
+      {
+        label: "Eliminate the one-sided case by only acting when both exist",
+        text: "The tricky mismatch is when one node is `None` and the other isn't: that's a structural difference. Rather than test for it directly, the code only proceeds into comparison when both nodes are non-None. If exactly one is `None`, it falls through to the final `False`.",
+      },
+      {
+        label: "When both exist, compare values then recurse",
+        text: "If both nodes are present and their values are equal, the pair matches so far, so recurse into both children: left-with-left and right-with-right, joined by `and`. Both sides must come back identical for this node to be identical.",
+      },
+      {
+        label: "One `return False` catches every failure",
+        text: "Outside the \"both present and equal\" path, a single `return False` handles both failing cases at once: values differing, and one node being `None` while the other isn't. Any pair that doesn't explicitly prove itself \"same\" falls through to `False`.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: each pair of corresponding nodes is visited at most once (n is the smaller tree's size, since a structural mismatch stops early). O(h) space for the recursion stack.",
+      },
+    ],
+    insight:
+      "The core idea: two trees are the same when their roots match and both pairs of subtrees recursively match, with \"both empty\" as the agreeing base case and a single `False` sweeping up every structural or value mismatch.",
+    language: "python",
+    code: `class Solution:
+    def isSameTree(self, p: TreeNode | None, q: TreeNode | None) -> bool:
+        if p is None and q is None:
+            return True
+
+        if p is not None and q is not None:
+            if p.val == q.val:
+                return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)
+
+        return False`,
+    learned: [
+      "Tree-comparison problems recurse naturally: define \"same\" for a node in terms of its value plus \"same\" for both children, add a base case for empty, and let it unfold to the leaves.",
+      "Handling the base cases by what you check rather than what you reject: the code only enters comparison when both nodes exist, so the one-None-one-present mismatch needs no explicit test. It simply isn't caught by any `True` path and falls through.",
+      "A single trailing `return False` can absorb multiple distinct failure cases (unequal values and structural one-sided-None), keeping the logic compact.",
+    ],
+    gotchas: [
+      "The `and` between the two recursive calls is essential: both subtrees must be identical. Either side returning `False` makes the whole node `False`, and short-circuits the other call.",
+      "The \"both None → True\" base case is required. It's the agreeing case that terminates matching branches; without it, two `None`s would fall through to `False`, and even two identical trees would never return `True`.",
+    ],
+  },
+  51: {
+    id: 51,
+    date: "2026-12-23",
+    lcNumber: 572,
+    tc: "O(m·n)",
+    summary:
+      "Given `root` and `subRoot`, return true if some subtree of `root` is identical (same structure and values) to `subRoot`. A tree counts as a subtree of itself.",
+    approach: [
+      {
+        label: "Two separate jobs: search and compare",
+        text: "The problem combines two questions. \"Is `subRoot` identical to the tree rooted at this specific node?\" is a compare. \"Does `subRoot` appear anywhere in `root`?\" is a search over every node as a possible starting point. Keeping these as two functions is the key to a clean solution.",
+      },
+      {
+        label: "Reuse the Same Tree logic as the compare",
+        text: "`areIdentical(a, b)` is exactly the Same Tree problem: both empty → identical; both present with equal values → recurse on left-with-left and right-with-right; anything else → not identical. It does a full exact-match from a given pair of nodes, and bails the instant structure or value diverges.",
+      },
+      {
+        label: "The search walks every node of root",
+        text: "`isSubtree` tries the current node as a candidate: if `areIdentical(root, subRoot)` is true, a match is found, return true. Otherwise it keeps searching deeper, recursing into the left and right children with `isSubtree` (not `areIdentical`).",
+      },
+      {
+        label: "Why a failed compare must not stop the search",
+        text: "A value match, or even a near-match, at the current node doesn't mean `subRoot` can't appear lower down. So when `areIdentical` returns false here, you don't give up; you fall through and search both subtrees. Only a genuine full match ends the search early (with `return True`).",
+      },
+      {
+        label: "`or` for search, `and` for compare",
+        text: "The two recursions use opposite combinators, and that's meaningful. Search uses `or`: a match in either subtree is enough. Compare uses `and`: every corresponding node must agree. Mixing these up is the classic bug.",
+      },
+      {
+        label: "Complexity",
+        text: "O(m·n) time worst case: for each of the m nodes in `root`, `areIdentical` may compare up to n nodes of `subRoot`. O(h) space for the recursion stack, where h is the height of `root`: up to O(m) for a skewed tree.",
+      },
+    ],
+    insight:
+      "The core idea: two interlocking recursions. `isSubtree` searches every node as a candidate (recursing into itself, joined by `or`), and at each candidate `areIdentical` runs a full exact-match check (recursing into itself, joined by `and`).",
+    language: "python",
+    code: `class Solution:
+    def isSubtree(self, root: TreeNode | None, subRoot: TreeNode | None) -> bool:
+        if root is None:
+            return False
+
+        if self.areIdentical(root, subRoot):
+            return True
+
+        return self.isSubtree(root.left, subRoot) or self.isSubtree(root.right, subRoot)
+
+    def areIdentical(self, root1: TreeNode | None, root2: TreeNode | None) -> bool:
+        if root1 is None and root2 is None:
+            return True
+
+        if root1 is not None and root2 is not None:
+            if root1.val == root2.val:
+                return self.areIdentical(root1.left, root2.left) and self.areIdentical(root1.right, root2.right)
+
+        return False`,
+    learned: [
+      "Decompose a compound tree problem into a searcher and a comparer, each its own recursion. `isSubtree` (search) recurses with itself to descend; `areIdentical` (compare) recurses with itself to match. Having the searcher accidentally recurse with the comparer stops it from descending past the top of each subtree: the main bug here.",
+      "A failed match at the current node must continue the search, not end it. Only a true full match returns early; a false one falls through to the children.",
+      "\"Same subtree\" means equal structure and values between two independent trees: compared with `==` on values (and recursion on shape), never `is` on node objects. The trees are separate objects at different addresses; identity comparison would wrongly reject a real match. `is` is used only for the `None` checks.",
+      "Search combines with `or` (a match anywhere suffices); compare combines with `and` (all nodes must agree).",
+    ],
+    gotchas: [
+      "Recurse the children with `isSubtree`, not `areIdentical`. The former keeps searching deeper; the latter only checks for an exact match starting right at that child and gives up on divergence.",
+      "The `root is None` base case returns `False` (an empty tree contains no subtree to match), while `areIdentical`'s both-None base returns `True` (two empty trees are identical). Same `None` check, opposite meaning, because one is searching and the other comparing.",
+    ],
+  },
   61: {
     id: 61,
     date: "2026-12-03",
