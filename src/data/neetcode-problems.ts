@@ -188,7 +188,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 135, topic: "Intervals",                 title: "Minimum Interval to Include Each Query",          difficulty: "Hard",   slug: "minimum-interval-to-include-each-query",          solved: false, leetcodeUrl: lc("minimum-interval-to-include-each-query") },
 
   // Math & Geometry
-  { id: 136, topic: "Math & Geometry",           title: "Rotate Image",                                    difficulty: "Medium", slug: "rotate-image",                                    solved: false, leetcodeUrl: lc("rotate-image") },
+  { id: 136, topic: "Math & Geometry",           title: "Rotate Image",                                    difficulty: "Medium", slug: "rotate-image",                                    solved: true, leetcodeUrl: lc("rotate-image") },
   { id: 137, topic: "Math & Geometry",           title: "Spiral Matrix",                                   difficulty: "Medium", slug: "spiral-matrix",                                   solved: false, leetcodeUrl: lc("spiral-matrix") },
   { id: 138, topic: "Math & Geometry",           title: "Set Matrix Zeroes",                               difficulty: "Medium", slug: "set-matrix-zeroes",                               solved: false, leetcodeUrl: lc("set-matrix-zeroes") },
   { id: 139, topic: "Math & Geometry",           title: "Happy Number",                                    difficulty: "Easy",   slug: "happy-number",                                    solved: false, leetcodeUrl: lc("happy-number") },

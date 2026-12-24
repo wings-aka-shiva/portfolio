@@ -2447,6 +2447,62 @@ class Solution:
       "`nums[0]` gets looked at twice (to start `ans`, and again in the loop). Harmless: `max` just compares it with itself.",
     ],
   },
+  136: {
+    id: 136,
+    date: "2026-12-24",
+    lcNumber: 48,
+    tc: "O(n²)",
+    summary:
+      "Rotate an `n x n` matrix 90° clockwise, in place: you may not allocate a second matrix.",
+    approach: [
+      {
+        label: "The in-place constraint rules out the obvious move",
+        text: "The natural idea is to build a new matrix and drop each element into its rotated position. But a second matrix is banned, so you must transform the existing one using only swaps within it.",
+      },
+      {
+        label: "The trick: a 90° clockwise rotation = transpose, then reverse each row",
+        text: "Two simpler mirror operations compose into the rotation, and both can be done in place. Seeing why beats memorizing: `[[1,2,3],[4,5,6],[7,8,9]]` → transpose → `[[1,4,7],[2,5,8],[3,6,9]]` → reverse each row → `[[7,4,1],[8,5,2],[9,6,3]]`. That last matrix is the clockwise rotation.",
+      },
+      {
+        label: "Step 1: transpose (flip across the main diagonal)",
+        text: "Swap `matrix[r][c]` with `matrix[c][r]`. Rows become columns. After this, each original column sits in a row: the values are in the right lines, but mirrored left-to-right from their final spots.",
+      },
+      {
+        label: "Step 2: reverse each row",
+        text: "Flip every row horizontally. `1 4 7` becomes `7 4 1`, which is exactly the top row of the rotation. Transpose got each column into a row in top-to-bottom order; reversing fixes it to the bottom-to-top order a clockwise turn needs.",
+      },
+      {
+        label: "Only loop the upper triangle for the transpose",
+        text: "Each swap `matrix[r][c] ↔ matrix[c][r]` handles two cells at once: one above the diagonal and its mirror below. So you only visit the upper triangle (`c` from `r+1` onward); the lower half is transposed as a side effect. Visiting both halves would swap every pair twice and cancel out, leaving the matrix unchanged.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n²) time: every cell is touched a constant number of times. O(1) extra space: only swaps within the existing matrix.",
+      },
+    ],
+    insight:
+      "The core idea: a rotation is two mirrors, transpose (across the diagonal) then reverse rows, and both are plain in-place swaps, so no second matrix is needed.",
+    language: "python",
+    code: `class Solution:
+    def rotate(self, matrix: list[list[int]]) -> None:
+        for row in range(len(matrix)):
+            for col in range(row + 1, len(matrix)):
+                matrix[row][col], matrix[col][row] = matrix[col][row], matrix[row][col]
+
+        for row in matrix:
+            row.reverse()`,
+    learned: [
+      "A 90° clockwise rotation decomposes into transpose + reverse each row: two in-place mirror operations, no extra matrix. (Counter-clockwise is transpose + reverse each column, or reverse each row first then transpose.)",
+      "Transposing in place: loop only the upper triangle (`col` from `row + 1`), because one swap exchanges both a top-half cell and its bottom-half mirror. Looping the whole matrix double-swaps each pair and undoes itself.",
+      "`row.reverse()` reverses a list in place (mutates, returns `None`): the right tool when a copy is forbidden. `row[::-1]` builds a new reversed list and `reversed(row)` returns an iterator; neither changes `row` itself. Writing `row = row[::-1]` inside the loop only rebinds the loop variable, so the matrix is silently left untouched.",
+      "The tuple-swap `a, b = b, a` on two existing cells is itself O(1)-space: it just exchanges values already in the matrix, allocating nothing.",
+    ],
+    gotchas: [
+      "Start the inner loop at `row + 1`, not `0`. Starting at `0` swaps every pair twice (and swaps diagonal cells with themselves pointlessly), leaving the matrix unchanged: a silent no-op bug.",
+      "Don't reach for `zip(*matrix)` or a comprehension to transpose: those build a new matrix and violate the in-place rule. The swap loop is the in-place way.",
+      "Order matters: transpose then reverse rows for clockwise. Reversing first then transposing gives a counter-clockwise rotation instead.",
+    ],
+  },
   144: {
     id: 144,
     date: "2026-12-24",
