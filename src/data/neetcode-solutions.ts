@@ -2326,6 +2326,177 @@ class Solution:
       "Cells are stored as tuples (hashable, set-compatible) and converted to `[r, c]` lists at the end to match the required output format.",
     ],
   },
+  99: {
+    id: 99,
+    date: "2026-12-24",
+    lcNumber: 70,
+    tc: "O(n)",
+    summary:
+      "You climb a staircase of `n` steps, taking either 1 or 2 steps at a time. Count the distinct ways to reach the top.",
+    approach: [
+      {
+        label: "Don't enumerate: classify by the last move",
+        text: "Trying to list every sequence (`1+1+2`, `2+1+1`, …) spirals fast. Instead, ask one question about every path to step `n`: what was the final move that landed me here? It's either a 1-step or a 2-step; there's no third option. That single question splits all paths into exactly two groups.",
+      },
+      {
+        label: "Each group is a smaller version of the same problem",
+        text: "If the last move was a 1-step, I was on step `n−1` just before, and the ways to have reached `n−1` is `ways(n−1)`. If the last move was a 2-step, I was on step `n−2`, giving `ways(n−2)`. The two groups don't overlap (a final move is one specific size) and together cover every path, so you add them: `ways(n) = ways(n−1) + ways(n−2)`.",
+      },
+      {
+        label: "The base cases are the two seeds",
+        text: "`ways(1) = 1` (one way: a single step) and `ways(2) = 2` (either `1+1` or `2`). These can't be broken down further; everything else is computed from them.",
+      },
+      {
+        label: "It's Fibonacci: build bottom-up",
+        text: "The recurrence is exactly Fibonacci's rule. Writing it as plain recursion (`climb(n-1) + climb(n-2)`) recomputes the same subproblems exponentially: O(2ⁿ). Dynamic programming fixes that: start from the two seeds and build upward, computing each value once. `1, 2, 3, 5, 8, 13, 21, …`, each term the sum of the two before it.",
+      },
+      {
+        label: "Only the last two values matter: roll them",
+        text: "To compute any step, you only need the previous two counts, never anything older. So instead of a full array, carry two variables and slide them forward each iteration: O(1) space.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: one pass building up to `n`. O(1) space: two rolling variables, no array.",
+      },
+    ],
+    insight:
+      "The core idea: classify every path by its last move (1-step or 2-step), which forces you onto step `n−1` or `n−2` just before: the same problem, smaller. Add the two, seed with `ways(1)` and `ways(2)`, and build up with two rolling variables.",
+    language: "python",
+    code: `class Solution:
+    def climbStairs(self, n: int) -> int:
+        if n < 4:
+            return n
+
+        prev1 = 2
+        prev2 = 1
+
+        for _ in range(3, n + 1):
+            curr = prev1 + prev2
+            prev2 = prev1
+            prev1 = curr
+
+        return prev1`,
+    learned: [
+      "The central DP move: classify by the last decision. The final move being a 1-step or 2-step partitions all paths into two non-overlapping groups that together cover everything, so the count is their sum, and each group is the same problem one or two steps smaller.",
+      "Plain recursion on this recurrence is O(2ⁿ) because it re-derives the same subproblems repeatedly. Building bottom-up from the base cases computes each value exactly once: that's what makes it DP, not just recursion.",
+      "When a recurrence only reaches back a fixed distance (here, 2), you don't need a table: two rolling variables suffice, dropping space to O(1). Same single-variable-tracking idea as Best Time to Buy and Sell Stock.",
+      "The sequence is Fibonacci: `1, 2, 3, 5, 8, 13, …`, each term the exact sum of the previous two.",
+    ],
+    gotchas: [
+      "`if n < 4: return n` returns the right answers for n = 1, 2, 3, and genuinely so, since `ways(3) = ways(1) + ways(2) = 3`. (The stricter base `n <= 2` is the \"pure\" two-seed form and lets the loop compute `ways(3)` through the recurrence; both are correct here.)",
+      "The sliding order matters: compute `curr` first, then shift `prev2 = prev1` and `prev1 = curr`. Overwriting `prev1` before reading it into `prev2` would corrupt the window.",
+    ],
+  },
+  122: {
+    id: 122,
+    date: "2026-12-24",
+    lcNumber: 53,
+    tc: "O(n)",
+    summary:
+      "Given an integer array `nums` (negatives allowed), find the contiguous subarray with the largest sum and return that sum.",
+    approach: [
+      {
+        label: "Why the classic sliding window doesn't fit",
+        text: "Shrinking a window one step at a time needs a monotonic rule: once a window is invalid, every bigger window containing it stays invalid. Negatives break that here. Extending `[4]` with `-1` lowers the sum, but extending further with `2, 1` raises it to 6. Dropping from the left can raise or lower the sum. So there's no rule for when to nudge the left pointer forward.",
+      },
+      {
+        label: "But there is a rule for jumping it",
+        text: "Keep a running sum of the current stretch. The moment that sum goes negative, the stretch can only drag down whatever comes after it: any subarray starting after it is strictly better without it. So throw the whole stretch away (reset the sum to 0) and start fresh from the next element. The left edge never shuffles forward step by step; it only ever jumps.",
+      },
+      {
+        label: "Why nothing in the dropped stretch is worth saving",
+        text: "Could some tail end of the dropped stretch still be positive? No. Any suffix = total − prefix. The total is negative (that's why we reset), and every prefix is ≥ 0 (otherwise we'd have reset earlier). So every suffix is negative too. The reset also always happens because of the number just added, since the sum was ≥ 0 before it: \"start after the culprit\" and \"start at the next element\" are the same spot.",
+      },
+      {
+        label: "A negative number inside the window isn't dead weight by itself",
+        text: "In `[4, -1, 2, 1]`, the `-1` stays, because the running sum is still positive (4 − 1 = 3). That prefix adds +3 to whatever follows. A stretch becomes useless only when its whole sum goes below zero, not the moment you see a negative value.",
+      },
+      {
+        label: "Track the best as you go, and handle all-negatives",
+        text: "Update the answer with the running sum at every step, before any reset. Start the answer at `nums[0]`, not 0: on `[-3, -1]` the answer is -1, and starting at 0 would wrongly return 0, a sum no subarray actually has.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: one pass. O(1) space: two variables.",
+      },
+    ],
+    insight:
+      "The core idea (Kadane's algorithm): carry a running sum, record the best at every step, and reset the sum to 0 the moment it goes negative, because a negative prefix can only hurt what comes after it.",
+    language: "python",
+    code: `class Solution:
+    def maxSubArray(self, nums: list[int]) -> int:
+        ans = nums[0]
+        sum_array = 0
+
+        for num in nums:
+            sum_array += num
+            ans = max(ans, sum_array)
+            if sum_array < 0:
+                sum_array = 0
+
+        return ans`,
+    learned: [
+      "Before reaching for a shrinking sliding window, check monotonicity: does breaking the rule stay broken as the window grows? Positive-only sums and count rules (no repeats, at most k changes) pass that test. Sums with negatives fail it.",
+      "Kadane's is a window whose left edge only jumps, never creeps: the reset is the jump. It's greedy at each step: keep the stretch while it helps, drop it the instant it can only hurt.",
+      "The suffix argument (suffix = total − prefix, negative minus non-negative) is the proof that resetting loses nothing. Worth being able to say out loud in an interview, not just code.",
+      "When negatives break the window and you need to count subarrays with an exact sum instead, the tool is prefix sums + a hashmap (Subarray Sum Equals K), not Kadane's.",
+    ],
+    gotchas: [
+      "Start `ans` at `nums[0]`, not 0. An all-negative array like `[-3, -1]` must return -1; starting at 0 returns a sum no subarray has.",
+      "Update `ans` before resetting `sum_array`. Reset first and an all-negative array never records its best single element.",
+      "`nums[0]` gets looked at twice (to start `ans`, and again in the loop). Harmless: `max` just compares it with itself.",
+    ],
+  },
+  144: {
+    id: 144,
+    date: "2026-12-24",
+    lcNumber: 136,
+    tc: "O(n)",
+    summary:
+      "Given a non-empty array where every element appears twice except one, find that single element. The catch: linear time and only constant extra space.",
+    approach: [
+      {
+        label: "The constraint rules out the obvious tools",
+        text: "Counting with a set or hashmap finds the answer in O(n) time, but it stores up to n/2 values: O(n) extra space, which breaks the rule. Constant time is impossible too, since every element has to be looked at once. So the target is one pass with a fixed number of variables.",
+      },
+      {
+        label: "XOR cancels pairs",
+        text: "Two facts: `a ^ a = 0` (a number XORed with itself vanishes) and `a ^ 0 = a` (XORing with zero changes nothing). So if every number that appears twice could meet its twin, all of them would turn into 0, and the single number would be all that's left.",
+      },
+      {
+        label: "Pairs don't need to be next to each other",
+        text: "XOR is commutative (`a ^ b = b ^ a`, order doesn't matter) and associative (`(a ^ b) ^ c = a ^ (b ^ c)`, grouping doesn't matter). So XORing the whole array in one running variable gives the same result as XORing it in any order. Mentally sort the array so each pair sits together: `4 ^ 1 ^ 2 ^ 1 ^ 2` becomes `4 ^ (1 ^ 1) ^ (2 ^ 2) = 4 ^ 0 ^ 0 = 4`.",
+      },
+      {
+        label: "What the running value actually is: a row of switches",
+        text: "The middle values look like nonsense (on `[4,1,2,1,2]` the running result goes 4, 5, 7, 6, 4). They aren't a total. Think of the result as a row of bit switches: XORing in a number flips the switches where it has a 1 bit. A number seen twice flips its switches twice, back to off. The single number flips its switches once, so they stay on. At the end, the switches that are on spell out the answer.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: one pass over the array. O(1) space: a single variable, no matter how big the input.",
+      },
+    ],
+    insight:
+      "The core idea: XOR everything into one variable. `a ^ a = 0` makes every pair vanish, and because XOR's order and grouping don't matter, the pairs cancel wherever they sit in the array, leaving only the single number.",
+    language: "python",
+    code: `class Solution:
+    def singleNumber(self, nums: list[int]) -> int:
+        ans = 0
+        for num in nums:
+            ans ^= num
+
+        return ans`,
+    learned: [
+      "Commutative means order doesn't matter (`a ^ b = b ^ a`); associative means grouping doesn't matter (`(a ^ b) ^ c = a ^ (b ^ c)`). Addition has both; subtraction has neither. Together they're why an XOR chain can be rearranged freely, and why pairs cancel no matter where they are.",
+      "XOR works bit by bit: each bit of the result is on exactly when it was flipped an odd number of times. Numbers sharing bits (like 3 = `011` and 1 = `001`) don't break anything, because every bit counts its own flips.",
+      "\"Constant extra space\" is the constraint that decides the approach here. The set solution and the XOR solution are both O(n) time; only XOR is O(1) space.",
+    ],
+    gotchas: [
+      "The tempting wrong explanation: \"x ^ y gives some z, and the other x ^ y elsewhere gives z too, so z ^ z = 0.\" The loop never XORs the second x and y with each other: every number goes into the one running `ans`. The real reason pairs cancel is commutativity plus associativity, not pairs meeting up.",
+      "A set (add on first sight, remove on second) gets the right answer in O(n) time but uses O(n) space, so it fails the constant-space requirement.",
+      "Negative numbers are fine: Python's `^` works on the bits of negative ints too, and `x ^ x = 0` still holds.",
+    ],
+  },
 };
 
 export function getSolution(id: number): NeetCodeSolution | undefined {
