@@ -143,7 +143,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 98,  topic: "Advanced Graphs",           title: "Cheapest Flights Within K Stops",                 difficulty: "Medium", slug: "cheapest-flights-within-k-stops",                 solved: false, leetcodeUrl: lc("cheapest-flights-within-k-stops") },
 
   // 1-D Dynamic Programming
-  { id: 99,  topic: "1-D DP",                    title: "Climbing Stairs",                                 difficulty: "Easy",   slug: "climbing-stairs",                                 solved: false, leetcodeUrl: lc("climbing-stairs") },
+  { id: 99,  topic: "1-D DP",                    title: "Climbing Stairs",                                 difficulty: "Easy",   slug: "climbing-stairs",                                 solved: true, leetcodeUrl: lc("climbing-stairs") },
   { id: 100, topic: "1-D DP",                    title: "Min Cost Climbing Stairs",                        difficulty: "Easy",   slug: "min-cost-climbing-stairs",                        solved: false, leetcodeUrl: lc("min-cost-climbing-stairs") },
   { id: 101, topic: "1-D DP",                    title: "House Robber",                                    difficulty: "Medium", slug: "house-robber",                                    solved: false, leetcodeUrl: lc("house-robber") },
   { id: 102, topic: "1-D DP",                    title: "House Robber II",                                 difficulty: "Medium", slug: "house-robber-ii",                                 solved: false, leetcodeUrl: lc("house-robber-ii") },
@@ -170,7 +170,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 121, topic: "2-D DP",                    title: "Regular Expression Matching",                     difficulty: "Hard",   slug: "regular-expression-matching",                     solved: false, leetcodeUrl: lc("regular-expression-matching") },
 
   // Greedy
-  { id: 122, topic: "Greedy",                    title: "Maximum Subarray",                                difficulty: "Medium", slug: "maximum-subarray",                                solved: false, leetcodeUrl: lc("maximum-subarray") },
+  { id: 122, topic: "Greedy",                    title: "Maximum Subarray",                                difficulty: "Medium", slug: "maximum-subarray",                                solved: true, leetcodeUrl: lc("maximum-subarray") },
   { id: 123, topic: "Greedy",                    title: "Jump Game",                                       difficulty: "Medium", slug: "jump-game",                                       solved: false, leetcodeUrl: lc("jump-game") },
   { id: 124, topic: "Greedy",                    title: "Jump Game II",                                    difficulty: "Medium", slug: "jump-game-ii",                                    solved: false, leetcodeUrl: lc("jump-game-ii") },
   { id: 125, topic: "Greedy",                    title: "Gas Station",                                     difficulty: "Medium", slug: "gas-station",                                     solved: false, leetcodeUrl: lc("gas-station") },
@@ -188,7 +188,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 135, topic: "Intervals",                 title: "Minimum Interval to Include Each Query",          difficulty: "Hard",   slug: "minimum-interval-to-include-each-query",          solved: false, leetcodeUrl: lc("minimum-interval-to-include-each-query") },
 
   // Math & Geometry
-  { id: 136, topic: "Math & Geometry",           title: "Rotate Image",                                    difficulty: "Medium", slug: "rotate-image",                                    solved: false, leetcodeUrl: lc("rotate-image") },
+  { id: 136, topic: "Math & Geometry",           title: "Rotate Image",                                    difficulty: "Medium", slug: "rotate-image",                                    solved: true, leetcodeUrl: lc("rotate-image") },
   { id: 137, topic: "Math & Geometry",           title: "Spiral Matrix",                                   difficulty: "Medium", slug: "spiral-matrix",                                   solved: false, leetcodeUrl: lc("spiral-matrix") },
   { id: 138, topic: "Math & Geometry",           title: "Set Matrix Zeroes",                               difficulty: "Medium", slug: "set-matrix-zeroes",                               solved: false, leetcodeUrl: lc("set-matrix-zeroes") },
   { id: 139, topic: "Math & Geometry",           title: "Happy Number",                                    difficulty: "Easy",   slug: "happy-number",                                    solved: false, leetcodeUrl: lc("happy-number") },
@@ -198,7 +198,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 143, topic: "Math & Geometry",           title: "Detect Squares",                                  difficulty: "Medium", slug: "detect-squares",                                  solved: false, leetcodeUrl: lc("detect-squares") },
 
   // Bit Manipulation
-  { id: 144, topic: "Bit Manipulation",          title: "Single Number",                                   difficulty: "Easy",   slug: "single-number",                                   solved: false, leetcodeUrl: lc("single-number") },
+  { id: 144, topic: "Bit Manipulation",          title: "Single Number",                                   difficulty: "Easy",   slug: "single-number",                                   solved: true, leetcodeUrl: lc("single-number") },
   { id: 145, topic: "Bit Manipulation",          title: "Number of 1 Bits",                                difficulty: "Easy",   slug: "number-of-1-bits",                                solved: false, leetcodeUrl: lc("number-of-1-bits") },
   { id: 146, topic: "Bit Manipulation",          title: "Counting Bits",                                   difficulty: "Easy",   slug: "counting-bits",                                   solved: false, leetcodeUrl: lc("counting-bits") },
   { id: 147, topic: "Bit Manipulation",          title: "Reverse Bits",                                    difficulty: "Easy",   slug: "reverse-bits",                                    solved: false, leetcodeUrl: lc("reverse-bits") },
