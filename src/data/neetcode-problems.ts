@@ -144,7 +144,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
 
   // 1-D Dynamic Programming
   { id: 99,  topic: "1-D DP",                    title: "Climbing Stairs",                                 difficulty: "Easy",   slug: "climbing-stairs",                                 solved: true, leetcodeUrl: lc("climbing-stairs") },
-  { id: 100, topic: "1-D DP",                    title: "Min Cost Climbing Stairs",                        difficulty: "Easy",   slug: "min-cost-climbing-stairs",                        solved: false, leetcodeUrl: lc("min-cost-climbing-stairs") },
+  { id: 100, topic: "1-D DP",                    title: "Min Cost Climbing Stairs",                        difficulty: "Easy",   slug: "min-cost-climbing-stairs",                        solved: true, leetcodeUrl: lc("min-cost-climbing-stairs") },
   { id: 101, topic: "1-D DP",                    title: "House Robber",                                    difficulty: "Medium", slug: "house-robber",                                    solved: false, leetcodeUrl: lc("house-robber") },
   { id: 102, topic: "1-D DP",                    title: "House Robber II",                                 difficulty: "Medium", slug: "house-robber-ii",                                 solved: false, leetcodeUrl: lc("house-robber-ii") },
   { id: 103, topic: "1-D DP",                    title: "Longest Palindromic Substring",                   difficulty: "Medium", slug: "longest-palindromic-substring",                   solved: false, leetcodeUrl: lc("longest-palindromic-substring") },
