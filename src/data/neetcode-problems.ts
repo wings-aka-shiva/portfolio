@@ -103,7 +103,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
   { id: 67,  topic: "Heap / Priority Queue",     title: "Find Median from Data Stream",                    difficulty: "Hard",   slug: "find-median-from-data-stream",                    solved: false, leetcodeUrl: lc("find-median-from-data-stream") },
 
   // Backtracking
-  { id: 24,  topic: "Backtracking",              title: "Generate Parentheses",                            difficulty: "Medium", slug: "generate-parentheses",                            solved: false, leetcodeUrl: lc("generate-parentheses") },
+  { id: 24,  topic: "Backtracking",              title: "Generate Parentheses",                            difficulty: "Medium", slug: "generate-parentheses",                            solved: true, leetcodeUrl: lc("generate-parentheses") },
   { id: 68,  topic: "Backtracking",            title: "Subsets",                                         difficulty: "Medium", slug: "subsets",                                         solved: false, leetcodeUrl: lc("subsets") },
   { id: 69,  topic: "Backtracking",              title: "Combination Sum",                                 difficulty: "Medium", slug: "combination-sum",                                 solved: false, leetcodeUrl: lc("combination-sum") },
   { id: 70,  topic: "Backtracking",              title: "Permutations",                                    difficulty: "Medium", slug: "permutations",                                    solved: false, leetcodeUrl: lc("permutations") },
