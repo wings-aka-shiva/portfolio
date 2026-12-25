@@ -104,7 +104,7 @@ export const neetcodeProblems: NeetCodeProblem[] = [
 
   // Backtracking
   { id: 24,  topic: "Backtracking",              title: "Generate Parentheses",                            difficulty: "Medium", slug: "generate-parentheses",                            solved: true, leetcodeUrl: lc("generate-parentheses") },
-  { id: 68,  topic: "Backtracking",            title: "Subsets",                                         difficulty: "Medium", slug: "subsets",                                         solved: false, leetcodeUrl: lc("subsets") },
+  { id: 68,  topic: "Backtracking",            title: "Subsets",                                         difficulty: "Medium", slug: "subsets",                                         solved: true, leetcodeUrl: lc("subsets") },
   { id: 69,  topic: "Backtracking",              title: "Combination Sum",                                 difficulty: "Medium", slug: "combination-sum",                                 solved: false, leetcodeUrl: lc("combination-sum") },
   { id: 70,  topic: "Backtracking",              title: "Permutations",                                    difficulty: "Medium", slug: "permutations",                                    solved: false, leetcodeUrl: lc("permutations") },
   { id: 71,  topic: "Backtracking",              title: "Subsets II",                                      difficulty: "Medium", slug: "subsets-ii",                                      solved: false, leetcodeUrl: lc("subsets-ii") },

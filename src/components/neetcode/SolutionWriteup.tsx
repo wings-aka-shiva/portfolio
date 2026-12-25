@@ -71,10 +71,14 @@ export default function SolutionWriteup({ solution }: { solution: NeetCodeSoluti
           <p className={BODY}>
             <InlineText text={solution.alternative.text} />
           </p>
-          <p className="font-body text-xs uppercase tracking-wider text-muted mb-2 mt-2">
-            Alternative - Python
-          </p>
-          <CodeBlock code={solution.alternative.code} language={solution.language} />
+          {solution.alternative.code && (
+            <>
+              <p className="font-body text-xs uppercase tracking-wider text-muted mb-2 mt-2">
+                Alternative - Python
+              </p>
+              <CodeBlock code={solution.alternative.code} language={solution.language} />
+            </>
+          )}
           {solution.alternative.footer && (
             <p className={`${BODY} mt-2`}>
               <InlineText text={solution.alternative.footer} />

@@ -13,7 +13,7 @@ export interface NeetCodeSolution {
   insight: string;
   language: "python";
   code: string;
-  alternative?: { label: string; text: string; code: string; footer?: string };
+  alternative?: { label: string; text: string; code?: string; footer?: string };
   learned?: string | string[];
   gotchas: string[];
 }
@@ -2018,6 +2018,75 @@ class Solution:
     gotchas: [
       "The `if diff:` check doubles as the equal-stones case: when both weights match, the difference is 0, so nothing is pushed back and both are effectively destroyed. No special-casing needed.",
       "Return `-heap[0]`, not `heap[0]`: the stored values are negated, so the root must be flipped back to its real weight.",
+    ],
+  },
+  68: {
+    id: 68,
+    date: "2026-12-25",
+    lcNumber: 78,
+    tc: "O(n·2ⁿ)",
+    summary:
+      "Given an array of unique integers, return all possible subsets (the power set). No duplicate subsets; any order.",
+    approach: [
+      {
+        label: "A subset is one include/skip decision per element",
+        text: "For each element you make a binary choice: put it in, or leave it out. With n elements that's 2ⁿ combinations of yes/no decisions, which is exactly the 2ⁿ subsets. So the problem is \"explore every combination of include/skip choices\": a decision tree with 2ⁿ leaves.",
+      },
+      {
+        label: "Walk the array index by index, branching twice",
+        text: "At index `i`, recurse two ways: once having included `nums[i]`, once having skipped it, then move to `i+1`. Each root-to-leaf path through this tree spells out one subset.",
+      },
+      {
+        label: "Base case: a fully decided subset",
+        text: "When `index == len(nums)`, you've made a choice for every element, so `current` is a complete subset. Record it and return.",
+      },
+      {
+        label: "The append/pop discipline (the heart of backtracking)",
+        text: "Use one shared `current` list. For the include branch: append the element, recurse, then pop it off. The pop undoes the include so the skip branch starts with `current` clean (without that element). Every level appends exactly once and pops exactly once, so each call leaves `current` exactly as it found it. That invariant is what keeps a single shared list correct across all branches.",
+      },
+      {
+        label: "Copy when saving, not when branching",
+        text: "`current` is one list that mutates constantly as the recursion appends and pops. If you stored the live list at the base case, every result entry would point at that same ever-changing object and end up identical (empty). So you save a snapshot, `current[:]`: a frozen independent copy, taken at the leaf.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n · 2ⁿ) time: there are 2ⁿ subsets, and copying each into the result costs up to O(n). Space O(n) for the recursion depth and `current` (excluding the output).",
+      },
+    ],
+    insight:
+      "The core idea: each element is an include-or-skip branch, explored by a shared list that appends on the way down and pops on the way back up, recording a copied snapshot at every leaf.",
+    language: "python",
+    code: `class Solution:
+    def subsets(self, nums: list[int]) -> list[list[int]]:
+        result = []
+        current = []
+        self.generateSubsets(nums, 0, current, result)
+        return result
+
+    def generateSubsets(self, nums: list[int], index: int, current: list[int], result: list[list[int]]) -> None:
+        if index == len(nums):
+            result.append(current[:])
+            return
+
+        current.append(nums[index])
+        self.generateSubsets(nums, index + 1, current, result)
+        current.pop()
+
+        self.generateSubsets(nums, index + 1, current, result)`,
+    alternative: {
+      label: "The bitmask trick",
+      text: "Since each subset is an n-bit include/skip mask, you can loop `mask` from 0 to 2ⁿ − 1 and, for each, include `nums[i]` wherever bit `i` is set: an iterative, recursion-free way to enumerate the power set.",
+      footer: "Elegant for small n (here n ≤ 10), but backtracking is the pattern that generalizes to combinations, permutations, and constrained variants.",
+    },
+    learned: [
+      "Backtracking keeps one shared mutable list correct through an invariant: every call leaves `current` exactly as it found it. Each level's single append is matched by its own pop, so when control returns to any level, to a sibling branch or a parent, the list is restored. You never have to count pops manually; one append, one pop per level, and the balance holds by induction.",
+      "The pop doesn't \"do the skip\": it undoes the include, which leaves `current` clean so the skip branch genuinely excludes the element. Cause (pop removes it) and effect (skip branch sees it gone) are distinct.",
+      "You must copy at the base case (`current[:]`), never store the live list. The shared list keeps mutating as the recursion unwinds, so a stored reference would alias the same object and all results would collapse to identical (empty) lists. The snapshot freezes the subset at that leaf, independent of later changes.",
+      "The copy happens deep at the leaves (base cases reached inside the recursive calls), while pops happen on the way back up at every level: two separate concerns. Pop keeps the list correct across branches; copy protects saved results from future mutation.",
+    ],
+    gotchas: [
+      "`result.append(current)` (no copy) is the classic bug: it stores a reference to the mutating list, giving a result full of identical empties. `current[:]` (or `list(current)`) is required.",
+      "The pop must sit between the include recursion and the skip recursion. Forgetting it leaks the included element into the skip branch, producing wrong subsets.",
     ],
   },
   80: {
