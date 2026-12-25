@@ -866,6 +866,69 @@ class Solution:
       "Check `if token in ops` to distinguish operators from operands: simpler and clearer than checking against a separate set, since the dict already lists the operators.",
     ],
   },
+  24: {
+    id: 24,
+    date: "2026-12-25",
+    lcNumber: 22,
+    tc: "O(4ⁿ/√n)",
+    summary:
+      "Given `n` pairs of parentheses, generate all combinations of well-formed (balanced) parentheses strings.",
+    approach: [
+      {
+        label: "Why not brute force",
+        text: "You could generate every possible string of `n` opens and `n` closes and filter out the invalid ones, but that wastes huge effort building strings like `))((` that are obviously broken. The smarter route only ever builds valid prefixes, abandoning a branch the moment it would break the rules. That's backtracking.",
+      },
+      {
+        label: "Build the string one bracket at a time, with two rules",
+        text: "At each step you decide to add `(` or `)`. Two constraints guarantee you only ever form well-formed strings: add `(` only while you still have opens left (`open_count < n`), and add `)` only when there's an unmatched `(` to close (`close_count < open_count`). These two rules make every string you build valid by construction: no `)` ever appears without a matching `(` before it, and you never exceed `n` opens.",
+      },
+      {
+        label: "The base case: a complete valid string",
+        text: "When you've placed all `n` opens and all `n` closes, the string has length `2n` and is guaranteed balanced. Record it and stop recursing down that branch.",
+      },
+      {
+        label: "Explore both choices at each step",
+        text: "Whenever both rules allow, the recursion tries adding `(` and adding `)`, branching into two paths. This explores a tree of partial strings; the two rules prune any branch that would go invalid, so you never waste work on broken strings. For n = 2, at `\"(\"` both rules permit a move, so the recursion forks: `\"(())\"` down one path, `\"()()\"` down the other.",
+      },
+      {
+        label: "Where the \"backtrack\" (undo) happens: it's automatic here",
+        text: "Because each recursive call receives `current + \"(\"` (a brand-new string), the `current` at the calling level is never modified. When that call returns, `current` is still intact, ready for the other choice. Strings are immutable, so \"adding\" a bracket forks a fresh string rather than mutating: the undo is built in, no explicit removal needed.",
+      },
+      {
+        label: "Complexity",
+        text: "The number of valid strings is the nth Catalan number, and the work is proportional to that times the string length: roughly O(4ⁿ / √n). Space is O(n) for the recursion depth (plus the output).",
+      },
+    ],
+    insight:
+      "The core idea: grow a string bracket by bracket, guarding each addition with \"opens left?\" and \"a `(` to close?\", so every completed string is valid by construction, and the recursion branches through all of them.",
+    language: "python",
+    code: `class Solution:
+    def generateParenthesis(self, n: int) -> list[str]:
+        result = []
+        self.backtrack("", 0, 0, n, result)
+        return result
+
+    def backtrack(self, current: str, open_count: int, close_count: int, n: int, result: list[str]) -> None:
+        if open_count == n and close_count == n:
+            result.append(current)
+            return
+
+        if open_count < n:
+            self.backtrack(current + "(", open_count + 1, close_count, n, result)
+
+        if close_count < open_count:
+            self.backtrack(current + ")", open_count, close_count + 1, n, result)`,
+    learned: [
+      "Backtracking builds valid candidates incrementally and prunes early: it only ever extends a valid prefix, so it never constructs (or has to filter out) broken strings. The two guard conditions are the pruning.",
+      "The two rules encode well-formedness directly: `open_count < n` caps total opens; `close_count < open_count` ensures every `)` closes a real `(`. Together they make every completed string valid with no post-check.",
+      "With the string style (`current + \"(\"`), the undo is automatic: immutable strings mean each branch works on its own copy, so the parent's `current` is never disturbed. (A list style with `.append()`/`.pop()` makes the backtrack explicit instead, and is marginally faster by avoiding string copies.)",
+      "As a separate method, `backtrack` must receive `n` and `result` as parameters (a nested function would see them via closure). `result` is a shared mutable list: all calls `.append()` to the same one, so it's mutated in place, not returned.",
+    ],
+    gotchas: [
+      "The `)` guard is `close_count < open_count`, not `close_count < n`. Comparing against `open_count` is what forbids closing a bracket that was never opened. Comparing against `n` would allow invalid strings like `())(`.",
+      "The base case must mean \"all brackets placed\". Checking only `open_count == n` records incomplete strings (for n = 2 it would record `((`). Checking `len(current) == 2 * n` actually works too, because the guards keep `close ≤ open ≤ n`, so a full-length string always has both counts at `n`.",
+    ],
+  },
   25: {
     id: 25,
     date: "2026-12-12",
