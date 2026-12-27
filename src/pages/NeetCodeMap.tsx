@@ -744,7 +744,10 @@ function DetailPanel({
           <p className="font-body text-xs text-faint mt-1">{problem.topic}</p>
           {solution && (
             <p className="font-mono text-[11px] text-muted mt-1">
-              <time dateTime={solution.date}>{formatSolutionDate(solution.date)}</time> · LC #{solution.lcNumber} · TC {solution.tc}
+              {/* Each segment stays whole; on narrow screens the row wraps only at the separators. */}
+              <time dateTime={solution.date} className="whitespace-nowrap">{formatSolutionDate(solution.date)}</time> ·{" "}
+              <span className="whitespace-nowrap">LC #{solution.lcNumber}</span> ·{" "}
+              <span className="whitespace-nowrap">TC {solution.tc}</span>
             </p>
           )}
           <div className="mt-3">

@@ -2089,6 +2089,80 @@ class Solution:
       "The pop must sit between the include recursion and the skip recursion. Forgetting it leaks the included element into the skip branch, producing wrong subsets.",
     ],
   },
+  69: {
+    id: 69,
+    date: "2026-12-27",
+    lcNumber: 39,
+    tc: "O(2^(n + target/m))",
+    summary:
+      "Given distinct positive integers `candidates` and a `target`, return every unique combination that adds up to `target`. You can use the same number as many times as you like.",
+    approach: [
+      {
+        label: "Start with one small question",
+        text: "Trying to picture all the combinations at once gets messy fast. So stand on one number and ask: do I take one more of this, or am I done with it? Every combination is just a series of answers to that question.",
+      },
+      {
+        label: "Turn the two answers into two branches",
+        text: "Take one more: add the number and stay on the same index, so it can be picked again. This is where the \"unlimited times\" rule lives. Done with it: move to the next index, carrying whatever you've already collected.",
+      },
+      {
+        label: "Know when to stop going deeper",
+        text: "After adding a number, check the sum. If it equals the target, save the combination. If it's still under, keep going. If it's over, don't go deeper, because every candidate is positive and adding more can't bring the sum back down.",
+      },
+      {
+        label: "Going over doesn't end the search",
+        text: "It only means this number doesn't fit. The next one still might, so in all three cases we undo the number and move to the next index.",
+      },
+      {
+        label: "Undo everything you changed",
+        text: "Taking a number changes two things, the list and the sum. Before moving on, `current.pop()` fixes the list and `summation - candidates[index]` fixes the sum.",
+      },
+      {
+        label: "Why there are no duplicates",
+        text: "We only ever move forward. Once we're done with 2, we never come back to it, so `[2,2,3]` gets built but `[2,3,2]` and `[3,2,2]` never do.",
+      },
+      {
+        label: "Complexity",
+        text: "With `n` candidates and `m = min(candidates)`, the recursion goes at most about `n + target / m` levels deep, since each level either takes a number or moves forward. Two branches per level gives a loose upper bound of O(2^(n + target / m)) calls. In practice it's far fewer, because we stop whenever the sum reaches or passes the target. Space is O(n + target / m) for the recursion, not counting the output.",
+      },
+    ],
+    insight:
+      "The core idea: stay on the same index to reuse a number, move forward to leave it behind for good. That one rule handles both the repetition and the duplicates.",
+    language: "python",
+    code: `class Solution:
+    def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:
+        result = []
+        current = []
+
+        self.makeCombination(candidates, result, current, target, 0, 0)
+
+        return result
+
+    def makeCombination(self, candidates: list[int], result: list[list[int]], current: list[int], target: int, index: int, summation: int) -> None:
+        if index == len(candidates):
+            return
+
+        summation += candidates[index]
+        current.append(candidates[index])
+
+        if summation == target:
+            result.append(current[:])
+        elif summation < target:
+            self.makeCombination(candidates, result, current, target, index, summation)
+
+        current.pop()
+        self.makeCombination(candidates, result, current, target, index + 1, summation - candidates[index])`,
+    learned: [
+      "This is Subsets with one change: the \"take\" branch stays on the same index instead of moving forward.",
+      "I thought I needed a third branch for \"keep this number and move on\". I didn't. Going deeper and then skipping already does that, because each call only removes the copy it added.",
+      "The skip branch does two jobs: it starts a new list when nothing has been kept, and extends the existing list when something has.",
+    ],
+    gotchas: [
+      "Don't `return` as soon as you hit or pass the target. That exits before the skip branch runs. With `candidates = [8, 7]` and `target = 7`, 8 goes over, you return, and `[7]` is never found.",
+      "Undo the sum as well as the list. If you pop the number but leave it in `summation`, the next branch starts from the wrong total.",
+      "Save a copy with `current[:]`. `current` keeps changing, so saving the list itself leaves every entry in `result` pointing at the same list, which ends up empty.",
+    ],
+  },
   80: {
     id: 80,
     date: "2026-12-05",
