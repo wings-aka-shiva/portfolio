@@ -2089,6 +2089,80 @@ class Solution:
       "The pop must sit between the include recursion and the skip recursion. Forgetting it leaks the included element into the skip branch, producing wrong subsets.",
     ],
   },
+  69: {
+    id: 69,
+    date: "2026-12-27",
+    lcNumber: 39,
+    tc: "O(2^(n + target/m))",
+    summary:
+      "Given distinct positive integers `candidates` and a `target`, return every unique combination that adds up to `target`. You can use the same number as many times as you like.",
+    approach: [
+      {
+        label: "Start with one small question",
+        text: "Trying to picture all the combinations at once gets messy fast. So stand on one number and ask: do I take one more of this, or am I done with it? Every combination is just a series of answers to that question.",
+      },
+      {
+        label: "Turn the two answers into two branches",
+        text: "Take one more: add the number and stay on the same index, so it can be picked again. This is where the \"unlimited times\" rule lives. Done with it: move to the next index, carrying whatever you've already collected.",
+      },
+      {
+        label: "Know when to stop going deeper",
+        text: "After adding a number, check the sum. If it equals the target, save the combination. If it's still under, keep going. If it's over, don't go deeper, because every candidate is positive and adding more can't bring the sum back down.",
+      },
+      {
+        label: "Going over doesn't end the search",
+        text: "It only means this number doesn't fit. The next one still might, so in all three cases we undo the number and move to the next index.",
+      },
+      {
+        label: "Undo everything you changed",
+        text: "Taking a number changes two things, the list and the sum. Before moving on, `current.pop()` fixes the list and `summation - candidates[index]` fixes the sum.",
+      },
+      {
+        label: "Why there are no duplicates",
+        text: "We only ever move forward. Once we're done with 2, we never come back to it, so `[2,2,3]` gets built but `[2,3,2]` and `[3,2,2]` never do.",
+      },
+      {
+        label: "Complexity",
+        text: "With `n` candidates and `m = min(candidates)`, the recursion goes at most about `n + target / m` levels deep, since each level either takes a number or moves forward. Two branches per level gives a loose upper bound of O(2^(n + target / m)) calls. In practice it's far fewer, because we stop whenever the sum reaches or passes the target. Space is O(n + target / m) for the recursion, not counting the output.",
+      },
+    ],
+    insight:
+      "The core idea: stay on the same index to reuse a number, move forward to leave it behind for good. That one rule handles both the repetition and the duplicates.",
+    language: "python",
+    code: `class Solution:
+    def combinationSum(self, candidates: list[int], target: int) -> list[list[int]]:
+        result = []
+        current = []
+
+        self.makeCombination(candidates, result, current, target, 0, 0)
+
+        return result
+
+    def makeCombination(self, candidates: list[int], result: list[list[int]], current: list[int], target: int, index: int, summation: int) -> None:
+        if index == len(candidates):
+            return
+
+        summation += candidates[index]
+        current.append(candidates[index])
+
+        if summation == target:
+            result.append(current[:])
+        elif summation < target:
+            self.makeCombination(candidates, result, current, target, index, summation)
+
+        current.pop()
+        self.makeCombination(candidates, result, current, target, index + 1, summation - candidates[index])`,
+    learned: [
+      "This is Subsets with one change: the \"take\" branch stays on the same index instead of moving forward.",
+      "I thought I needed a third branch for \"keep this number and move on\". I didn't. Going deeper and then skipping already does that, because each call only removes the copy it added.",
+      "The skip branch does two jobs: it starts a new list when nothing has been kept, and extends the existing list when something has.",
+    ],
+    gotchas: [
+      "Don't `return` as soon as you hit or pass the target. That exits before the skip branch runs. With `candidates = [8, 7]` and `target = 7`, 8 goes over, you return, and `[7]` is never found.",
+      "Undo the sum as well as the list. If you pop the number but leave it in `summation`, the next branch starts from the wrong total.",
+      "Save a copy with `current[:]`. `current` keeps changing, so saving the list itself leaves every entry in `result` pointing at the same list, which ends up empty.",
+    ],
+  },
   80: {
     id: 80,
     date: "2026-12-05",
@@ -2517,6 +2591,65 @@ class Solution:
     gotchas: [
       "`if n < 4: return n` returns the right answers for n = 1, 2, 3, and genuinely so, since `ways(3) = ways(1) + ways(2) = 3`. (The stricter base `n <= 2` is the \"pure\" two-seed form and lets the loop compute `ways(3)` through the recurrence; both are correct here.)",
       "The sliding order matters: compute `curr` first, then shift `prev2 = prev1` and `prev1 = curr`. Overwriting `prev1` before reading it into `prev2` would corrupt the window.",
+    ],
+  },
+  100: {
+    id: 100,
+    date: "2026-12-26",
+    lcNumber: 746,
+    tc: "O(n)",
+    summary:
+      "Each step `i` has a cost `cost[i]`, paid when you climb off it. You climb 1 or 2 steps at a time, starting from index 0 or index 1. Return the minimum cost to reach the top (index `len(cost)`, just past the last step).",
+    approach: [
+      {
+        label: "Why not greedy",
+        text: "The tempting move is \"at each step, take the cheaper of the next two.\" But greedy isn't safe here: a locally-cheaper step can commit you to a path whose total is worse, and one-move look-ahead can't see that. Greedy works only for problems where a local optimum provably forces a global one; this isn't one, because an early cheap choice can forfeit a cheaper overall route. You need an approach that's provably optimal on every input, not one that happens to pass the examples.",
+      },
+      {
+        label: "The DP reframe: think backward",
+        text: "Define `reach(i)` = the minimum total cost to be standing on step `i`. To land on `i`, you could only have come from step `i-1` (a 1-step) or step `i-2` (a 2-step): those are the sole ways to arrive.",
+      },
+      {
+        label: "Cost of each arrival",
+        text: "You pay a step's cost when you climb off it. So coming from `i-1` costs `reach(i-1) + cost[i-1]`: what you'd already spent to reach `i-1`, plus the toll to leave it. Coming from `i-2` costs `reach(i-2) + cost[i-2]`. The minimum of the two is `reach(i)`: `reach(i) = min(reach(i-1) + cost[i-1], reach(i-2) + cost[i-2])`.",
+      },
+      {
+        label: "Why this beats greedy: the values are cumulative optimums",
+        text: "`reach(i-1)` and `reach(i-2)` aren't raw step prices; they're the cheapest total cost to have gotten that far, with the entire optimal history baked in. So taking the min compares two complete best-paths-so-far, each extended by one climb: a globally-correct decision, not a blind local one. Optimal sub-answers combine into an optimal whole, the property greedy lacked.",
+      },
+      {
+        label: "Base cases and the answer",
+        text: "`reach(0) = reach(1) = 0`: you may start at index 0 or 1 for free (you only pay to climb off a step). The answer is `reach(n)` where `n = len(cost)`: the top, which has no cost of its own. Since the recurrence reaches back only 2, two rolling variables replace a full array → O(1) space.",
+      },
+      {
+        label: "Complexity",
+        text: "O(n) time: one pass. O(1) space: two rolling variables, no array.",
+      },
+    ],
+    insight:
+      "The core idea: `reach(i)` is the cheaper of its two possible arrivals, each being \"cumulative best cost to the predecessor\" plus \"the toll to leave it\", built bottom-up so every choice rests on already-optimal subproblems.",
+    language: "python",
+    code: `class Solution:
+    def minCostClimbingStairs(self, cost: list[int]) -> int:
+        prev2 = 0
+        prev1 = 0
+
+        for i in range(2, len(cost) + 1):
+            curr = min(prev1 + cost[i - 1], prev2 + cost[i - 2])
+            prev2 = prev1
+            prev1 = curr
+
+        return prev1`,
+    learned: [
+      "Greedy vs DP: greedy commits to the locally-cheapest move with no proof it's globally optimal; here an early cheap step can lock you into an expensive path. DP evaluates the true minimum over all routes by building on already-optimal subproblems: correct on every input, which \"passes the examples\" never guarantees.",
+      "`prev1` and `prev2` are cumulative minimum costs to reach the two preceding steps (the whole bill so far for the cheapest route there), not the individual step prices. That cumulative nature is exactly why taking the min is a globally-correct decision rather than a greedy local one.",
+      "The pairing matters: `prev1` (reach of one-behind) goes with `cost[i-1]` (the toll to leave one-behind); `prev2` with `cost[i-2]`. Each route is \"what I'd spent to reach that predecessor\" + \"the cost of stepping off it.\"",
+      "Count → sum, optimize → min/max: in Climbing Stairs you summed the two ways because you counted paths; here you take the min because you minimize cost. Same two-back recurrence, different combiner: that's the DP tell for \"how many\" vs \"best.\"",
+    ],
+    gotchas: [
+      "The loop runs to `len(cost)` inclusive (`range(2, len(cost) + 1)`) because the answer is `reach(n)`, the top, one past the last step. Stopping at `len(cost) - 1` would return the cost to reach the last step, not the top.",
+      "`reach(i)` uses `cost[i-1]` and `cost[i-2]`, never `cost[i]`: the reach index and the cost index are offset by one, because the cost is for the step you leave, not the one you land on. When `i == n`, there's no `cost[n]`, and the formula correctly only touches `cost[n-1]` and `cost[n-2]`.",
+      "Both base values start at 0: starting at index 0 or 1 is free; you don't pay until you climb off.",
     ],
   },
   122: {
